@@ -192,17 +192,16 @@
                         </div>
                         @endif
 
-                        <!-- Image Section with Dynamic Intelligent Auto-Enlargement -->
-                        <a href="{{ route('buy-product.show', ['type' => $type, 'id' => $id]) }}" class="relative bg-gradient-to-b from-white to-slate-50 h-60 sm:h-64 flex items-center justify-center p-3 overflow-hidden block">
+                        <!-- Uniform Image Box -->
+                        <a href="{{ route('buy-product.show', ['type' => $type, 'id' => $id]) }}" class="relative bg-slate-50 h-56 flex items-center justify-center p-4 overflow-hidden border-b border-slate-100 block">
                             <img src="{{ $image }}" 
                                  alt="{{ $title }}" 
-                                 onload="if(this.naturalWidth<=380||this.naturalHeight<=380) this.classList.add('scale-110')"
-                                 class="product-catalog-img max-h-52 sm:max-h-56 w-auto object-contain transition-transform duration-300 group-hover:scale-110" 
+                                 class="w-full h-full object-contain transition-transform duration-300 group-hover:scale-105" 
                                  onerror="this.src='https://placehold.co/400x300?text=Appliance';" />
                         </a>
 
                         <!-- Card Body -->
-                        <div class="p-5 flex-1 flex flex-col justify-between gap-3">
+                        <div class="p-4 sm:p-5 flex-1 flex flex-col justify-between gap-2.5">
                             <div>
                                 <div class="flex items-center gap-2 mb-1">
                                     <span class="text-[11px] {{ $type === 'clearance' ? 'text-amber-700' : 'text-primary' }} uppercase font-bold tracking-wider font-headline">{{ $category }}</span>
@@ -210,16 +209,24 @@
                                     <span class="text-[11px] text-slate-text-subtle font-medium">{{ $size }}</span>
                                 </div>
                                 <a href="{{ route('buy-product.show', ['type' => $type, 'id' => $id]) }}" class="block">
-                                    <h3 class="font-headline font-bold text-sm text-on-surface line-clamp-2 group-hover:text-primary transition-colors">
+                                    <h3 class="font-headline font-semibold text-xs leading-snug text-on-surface line-clamp-2 group-hover:text-primary transition-colors">
                                         {{ $title }}
                                     </h3>
                                 </a>
-                                <p class="text-xs text-slate-400 mt-1">Brand: <strong class="text-slate-600">{{ $brand }}</strong></p>
+                                @php
+                                    $discountPercent = ($origPrice && $origPrice > $price) ? (int) round((($origPrice - $price) / $origPrice) * 100) : 0;
+                                @endphp
+                                <div class="flex items-center justify-between gap-2 mt-1.5">
+                                    <p class="text-[11px] text-slate-400 truncate">Brand: <strong class="text-slate-600 font-semibold">{{ $brand }}</strong></p>
+                                    @if($discountPercent > 0)
+                                        <span class="text-[10px] text-emerald-700 font-semibold bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full whitespace-nowrap shrink-0">{{ $discountPercent }}% OFF</span>
+                                    @endif
+                                </div>
                             </div>
 
                             <div>
                                 <div class="flex items-center justify-between py-2 text-xs text-slate-text-subtle border-t border-slate-100">
-                                    <span class="flex items-center gap-1 text-brand-green-deep font-semibold">
+                                    <span class="flex items-center gap-1 text-brand-green-deep font-semibold text-[11px]">
                                         <span class="material-symbols-outlined text-[15px]">verified_user</span>
                                         {{ $warranty }}
                                     </span>
@@ -228,13 +235,9 @@
 
                                 <!-- Price Row -->
                                 <div class="flex flex-wrap items-baseline gap-x-2 gap-y-1 pt-1 mb-3">
-                                    <span class="text-2xl font-headline font-black text-on-surface whitespace-nowrap">₹{{ number_format($price) }}</span>
+                                    <span class="text-base font-headline font-semibold text-on-surface whitespace-nowrap">₹{{ number_format($price) }}</span>
                                     @if($origPrice && $origPrice > $price)
-                                        @php
-                                            $discountPercent = (int) round((($origPrice - $price) / $origPrice) * 100);
-                                        @endphp
                                         <span class="text-xs text-slate-400 line-through whitespace-nowrap">₹{{ number_format($origPrice) }}</span>
-                                        <span class="text-[10px] text-emerald-700 font-bold bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full whitespace-nowrap shrink-0">{{ $discountPercent }}% OFF</span>
                                         <span class="text-[10px] text-amber-700 font-bold bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-full whitespace-nowrap shrink-0">Save ₹{{ number_format($origPrice - $price) }}</span>
                                     @else
                                         <span class="text-[11px] text-emerald-700 font-bold bg-emerald-50 px-2 py-0.5 rounded-full whitespace-nowrap shrink-0">All-inclusive Price</span>

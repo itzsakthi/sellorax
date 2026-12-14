@@ -67,7 +67,7 @@
                     <div class="grid grid-cols-5 gap-2.5 sm:gap-3">
                         @foreach($images as $idx => $imgUrl)
                         <button type="button"
-                                onclick="selectAndPreviewImage({{ $idx }})"
+                                onclick="setMainImage({{ $idx }})"
                                 data-thumb-idx="{{ $idx }}"
                                 class="product-thumb aspect-square rounded-2xl bg-slate-50 border border-slate-200 p-1.5 flex items-center justify-center overflow-hidden transition-all hover:border-primary focus:outline-none {{ $idx === 0 ? 'ring-2 ring-primary border-primary bg-white' : '' }}">
                             <img src="{{ $imgUrl }}"
@@ -93,7 +93,7 @@
                             <span class="text-xs font-semibold text-slate-500">Brand: <strong class="text-slate-800">{{ $brand }}</strong></span>
                         </div>
 
-                        <h1 class="font-headline text-2xl sm:text-3xl font-extrabold text-slate-900 leading-snug tracking-tight">
+                        <h1 class="font-headline text-lg sm:text-xl font-semibold text-slate-900 leading-snug tracking-tight">
                             {{ $title }}
                         </h1>
 
@@ -110,7 +110,7 @@
                     <!-- Price Block -->
                     <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2">
                         <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1.5">
-                            <span class="text-3xl sm:text-4xl font-headline font-black text-slate-900 whitespace-nowrap">₹{{ number_format($price) }}</span>
+                            <span class="text-xl sm:text-2xl font-headline font-semibold text-slate-900 whitespace-nowrap">₹{{ number_format($price) }}</span>
                             @if($origPrice > $price)
                                 <span class="text-base text-slate-400 line-through whitespace-nowrap">₹{{ number_format($origPrice) }}</span>
                                 <span class="text-xs text-emerald-700 font-bold bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-full whitespace-nowrap shrink-0">{{ $discountPct }}% OFF</span>
@@ -282,12 +282,12 @@
     </button>
     @endif
 
-    <!-- Main Lightbox Image -->
-    <div class="max-w-4xl max-h-[80vh] w-full flex items-center justify-center px-10 sm:px-16">
+    <!-- Main Lightbox Image (Uniform Fixed-Size Stage) -->
+    <div class="w-[86vw] max-w-3xl h-[62vh] sm:h-[74vh] bg-white rounded-3xl p-4 sm:p-6 flex items-center justify-center shadow-2xl">
         <img id="lightboxImage"
              src="{{ $images[0] }}"
              alt="{{ $title }}"
-             class="max-h-[75vh] max-w-full w-auto object-contain rounded-2xl shadow-2xl bg-white/5" />
+             class="w-full h-full object-contain" />
     </div>
 
     <!-- Right Arrow -->
