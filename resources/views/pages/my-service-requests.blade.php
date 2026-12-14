@@ -100,8 +100,8 @@
                                 @endif
 
                                 <div class="text-right">
-                                    <div class="text-[10px] uppercase font-bold text-slate-400">Diagnostic Fee</div>
-                                    <div class="text-sm font-headline font-black text-on-surface">₹{{ number_format($srv->inspection_fee ?? 199, 2) }}</div>
+                                    <div class="text-[10px] uppercase font-bold text-slate-400">Estimated Fee</div>
+                                    <div class="text-sm font-headline font-black text-on-surface">₹{{ number_format((float) ($srv->estimated_amount ?? $srv->inspection_fee ?? 199), 2) }}</div>
                                 </div>
                             </div>
                         </div>
@@ -117,11 +117,6 @@
                             </div>
                             
                             <div class="flex flex-wrap items-center gap-3 text-xs text-slate-600 pt-1">
-                                <span class="flex items-center gap-1">
-                                    <span class="material-symbols-outlined text-[16px] text-primary">person</span>
-                                    <span>Assigned Technician: <strong>{{ $srv->technician ?? 'Pending Assignment' }}</strong></span>
-                                </span>
-                                <span>•</span>
                                 <span class="flex items-center gap-1">
                                     <span class="material-symbols-outlined text-[16px] text-primary">schedule</span>
                                     <span>Preferred Window: <strong>{{ $srv->slot }}</strong></span>

@@ -34,8 +34,9 @@ Route::post('/cart/update/{id}', [CartController::class, 'updateQuantity'])->nam
 Route::match(['get', 'post'], '/cart/remove/{id}', [CartController::class, 'removeItem'])->name('cart.remove');
 Route::post('/cart/checkout', [CartController::class, 'checkout'])->name('cart.checkout');
 
-// Authentication (Dynamic OTP Verification)
+// Authentication (Password Login & Email OTP Registration)
 Route::get('/login', [AuthController::class, 'login'])->name('login');
+Route::post('/api/auth/login', [AuthController::class, 'passwordLogin'])->name('auth.password-login');
 Route::post('/api/auth/send-otp', [AuthController::class, 'sendOtp'])->name('auth.send-otp');
 Route::post('/api/auth/verify-otp', [AuthController::class, 'verifyOtp'])->name('auth.verify-otp');
 Route::match(['get', 'post'], '/logout', [AuthController::class, 'logout'])->name('auth.logout');

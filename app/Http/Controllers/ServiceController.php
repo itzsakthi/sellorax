@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\ServiceAppliance;
 use App\Models\ServiceRequest;
 use App\Models\User;
 use Illuminate\Http\Request;
@@ -25,7 +26,30 @@ class ServiceController extends Controller
     public function index()
     {
         $user = $this->getAuthUser();
-        return view('pages.service-request', compact('user'));
+        try {
+            $appliances = ServiceAppliance::with(['issues' => function ($q) {
+                $q->where('is_active', true)->orderBy('id');
+            }])
+                ->where('is_active', true)
+                ->orderBy('sort_order')
+                ->orderBy('id')
+                ->get();
+
+            $applianceIssuesMap = [];
+            foreach ($appliances as $app) {
+                $applianceIssuesMap[$app->name] = $app->issues->map(function ($iss) {
+                    return [
+                        'issue' => $iss->issue_name,
+                        'price' => (float) $iss->price,
+                    ];
+                })->values()->all();
+            }
+        } catch (\Throwable $e) {
+            $appliances = collect();
+            $applianceIssuesMap = [];
+        }
+
+        return view('pages.service-request', compact('user', 'appliances', 'applianceIssuesMap'));
     }
 
     public function store(Request $request)

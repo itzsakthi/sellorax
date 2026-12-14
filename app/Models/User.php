@@ -13,6 +13,7 @@ class User extends Authenticatable
     protected $guarded = [];
 
     protected $hidden = [
+        'password',
         'otp_code',
         'remember_token',
     ];

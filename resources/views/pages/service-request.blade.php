@@ -43,7 +43,7 @@
                         <span class="w-7 h-7 rounded-full bg-primary text-white text-xs flex items-center justify-center font-bold">1</span>
                         <h2 class="font-headline font-bold text-base sm:text-lg text-on-surface">Choose Your Appliance</h2>
                     </div>
-                    <span class="text-[11px] font-bold text-slate-400 font-headline">7 Major Categories</span>
+                    <span class="text-[11px] font-bold text-slate-400 font-headline">{{ count($appliances ?? []) }} Categories</span>
                 </div>
                 <p class="text-xs text-slate-text-subtle">
                     Select your appliance category or choose "Others" to enter a custom appliance model.
@@ -52,13 +52,9 @@
                 <div class="relative">
                     <select id="applianceSelect" onchange="handleApplianceChange(this.value)" class="w-full appearance-none pl-4 pr-12 py-3.5 rounded-2xl bg-surface-container-low border border-slate-200 text-xs sm:text-sm font-bold text-on-surface focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all cursor-pointer">
                         <option value="">-- Select an Appliance --</option>
-                        <option value="Air Conditioner (Split / Window)">❄️ Air Conditioner (Split / Window)</option>
-                        <option value="Refrigerator / Fridge">🧊 Refrigerator / Fridge</option>
-                        <option value="Washing Machine">🧺 Washing Machine (Front / Top Load)</option>
-                        <option value="Television (Smart TV / LED)">📺 Television (Smart TV / LED)</option>
-                        <option value="Microwave Oven">🍲 Microwave Oven</option>
-                        <option value="Water Purifier (RO / UV)">💧 Water Purifier (RO / UV)</option>
-                        <option value="Kitchen Chimney">💨 Kitchen Chimney</option>
+                        @foreach($appliances ?? [] as $app)
+                            <option value="{{ $app->name }}">{{ $app->icon ? $app->icon . ' ' : '' }}{{ $app->name }}</option>
+                        @endforeach
                         <option value="Others">⚙️ Others (Custom Appliance)</option>
                     </select>
                     <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-4 text-slate-500">
@@ -354,65 +350,8 @@
 
 @push('scripts')
 <script>
-    // 7 MAJOR APPLIANCES & 6 SPECIFIC ISSUES EACH = 42 ISSUES WITH 42 DISTINCT PRICES
-    const APPLIANCE_ISSUES_DATA = {
-        "Air Conditioner (Split / Window)": [
-            { issue: "Gas Leakage & Low Cooling Inspection", price: 1499 },
-            { issue: "Deep Foam Jet Cleaning & Master Service", price: 699 },
-            { issue: "Water Leakage from Indoor Unit", price: 449 },
-            { issue: "PCB Repair & Circuit Diagnosis", price: 1850 },
-            { issue: "Compressor Starting Failure / Capacitor Replacement", price: 950 },
-            { issue: "Fan Motor Vibration & Abnormal Noise", price: 750 }
-        ],
-        "Refrigerator / Fridge": [
-            { issue: "Not Cooling Properly / Freezer Warm", price: 1299 },
-            { issue: "Water Leaking Inside / Drain Line Clogged", price: 499 },
-            { issue: "Gas Charging / Inverter Compressor Diagnostic", price: 1750 },
-            { issue: "Excess Frost Build-up / Defrost Timer Fault", price: 850 },
-            { issue: "Thermostat Sensor Replacement", price: 650 },
-            { issue: "Door Magnetic Gasket Seal Loose / Torn", price: 399 }
-        ],
-        "Washing Machine": [
-            { issue: "Drum Not Spinning / Belt Slip Replacement", price: 899 },
-            { issue: "Water Drainage Error / Drain Pump Jammed", price: 650 },
-            { issue: "Heavy Machine Vibration & Shaking during Spin", price: 799 },
-            { issue: "Water Inlet Valve Issue / Continuous Filling", price: 550 },
-            { issue: "Motherboard PCB Error / Cycle Freeze", price: 1650 },
-            { issue: "Door Lock Switch / Child Lock Stuck", price: 499 }
-        ],
-        "Television (Smart TV / LED)": [
-            { issue: "Sound Working but No Display / Backlight Strip Repair", price: 1350 },
-            { issue: "Vertical / Horizontal Color Lines on Screen", price: 1950 },
-            { issue: "Power Dead / Motherboard Power Surge Rectification", price: 1450 },
-            { issue: "HDMI / Wi-Fi Connectivity & Signal Failure", price: 599 },
-            { issue: "Speaker Distortion / Crackling Audio", price: 699 },
-            { issue: "Remote Sensor / Firmware Boot Loop", price: 499 }
-        ],
-        "Microwave Oven": [
-            { issue: "Turntable Spinning but Food Not Heating (Magnetron Fault)", price: 1150 },
-            { issue: "Sparks Inside Cavity / Mica Sheet Burn", price: 399 },
-            { issue: "Touch Keypad Membrane Not Responding", price: 750 },
-            { issue: "Glass Turntable Roller Ring / Motor Jam", price: 450 },
-            { issue: "Dead Display / High Voltage Fuse Blown", price: 600 },
-            { issue: "Door Interlock Safety Micro-Switch Failure", price: 520 }
-        ],
-        "Water Purifier (RO / UV)": [
-            { issue: "Low Water Flow / RO Membrane Choked", price: 1200 },
-            { issue: "High TDS Output / Bad Water Taste", price: 850 },
-            { issue: "Continuous Water Dripping & Body Leakage", price: 450 },
-            { issue: "Booster Pump Failure / Insufficient Pressure", price: 1399 },
-            { issue: "UV Lamp / SMPS Power Adapter Dead", price: 650 },
-            { issue: "Filter Cartridges Annual Full Overhaul", price: 999 }
-        ],
-        "Kitchen Chimney": [
-            { issue: "Motor Humming but Zero Smoke Suction", price: 850 },
-            { issue: "Heavy Grease Saturation / Deep Chemical Degreasing", price: 999 },
-            { issue: "Blower Impeller Stuck / Rattling Sound", price: 720 },
-            { issue: "Touch Sensor / Multi-Speed Switch Defect", price: 690 },
-            { issue: "Auto-Clean Thermal Element Heating Failure", price: 890 },
-            { issue: "Exhaust Duct Pipe Damage / Backflow", price: 480 }
-        ]
-    };
+    // Dynamic Appliances & Issues loaded from Admin Service Catalog
+    const APPLIANCE_ISSUES_DATA = @json($applianceIssuesMap ?? []);
 
     let currentAppliance = '';
     let currentIssue = '';

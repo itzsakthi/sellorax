@@ -345,6 +345,8 @@
             @foreach($refurbishedProducts as $refurb)
             @php
                 $rId = $refurb->id;
+                $rType = $refurb->buy_type ?? 'second_hand';
+                $rIsClearance = ($rType === 'clearance');
                 $rTitle = $refurb->title ?? 'Certified Appliance';
                 $rCategory = $refurb->category ?? 'Electronics';
                 $rSize = $refurb->size ?? 'Standard Unit';
@@ -352,14 +354,14 @@
                 $rPrice = (float) $refurb->price;
                 $rOrigPrice = (float) ($refurb->original_price ?? 0);
                 $rImage = $refurb->image ?: 'https://placehold.co/400x300?text=Appliance';
-                $rGrade = $refurb->condition_grade ?? 'Grade A (Certified)';
-                $rWarranty = $refurb->warranty ?? '6 Months Standard';
-                $rDiscountPct = ($rOrigPrice > $rPrice && $rOrigPrice > 0) ? (int) round((($rOrigPrice - $rPrice) / $rOrigPrice) * 100) : 0;
+                $rGrade = $refurb->condition_grade ?? ($rIsClearance ? 'Brand New Clearance' : 'Grade A (Certified)');
+                $rWarranty = $refurb->warranty ?? ($rIsClearance ? '1 Year Brand Warranty' : '6 Months Standard');
+                $rDiscountPct = ($rOrigPrice > $rPrice && $rOrigPrice > 0) ? (int) round((($rOrigPrice - $price = $rPrice) / $rOrigPrice) * 100) : 0;
             @endphp
-            <div class="tilt-3d bg-white rounded-3xl border border-slate-200/90 shadow-md shadow-slate-900/[0.04] hover:shadow-2xl hover:shadow-emerald-900/10 transition-all duration-300 flex flex-col overflow-hidden group">
-                <a href="{{ route('buy-product.show', ['type' => 'second_hand', 'id' => $rId]) }}" class="relative bg-gradient-to-b from-slate-50 to-slate-100/80 h-56 flex items-center justify-center p-3 overflow-hidden border-b border-slate-100 block">
-                    <span class="absolute top-3 left-3 bg-white/95 backdrop-blur-md text-primary text-[10px] font-bold px-2.5 py-1 rounded-full z-10 border border-slate-200/80 shadow-xs flex items-center gap-1">
-                        <span class="material-symbols-outlined text-[13px] text-emerald-600">verified</span>
+            <div class="tilt-3d bg-white rounded-3xl border border-slate-200/90 hover:border-primary/40 shadow-md shadow-slate-900/[0.04] hover:shadow-2xl hover:shadow-emerald-900/10 transition-all duration-300 flex flex-col overflow-hidden group">
+                <a href="{{ route('buy-product.show', ['type' => $rType, 'id' => $rId]) }}" class="relative bg-gradient-to-b from-slate-50 to-slate-100/80 h-56 flex items-center justify-center p-3 overflow-hidden border-b border-slate-100 block">
+                    <span class="absolute top-3 left-3 bg-white/95 backdrop-blur-md {{ $rIsClearance ? 'text-amber-800 border-amber-200' : 'text-primary border-slate-200/80' }} text-[10px] font-bold px-2.5 py-1 rounded-full z-10 border shadow-xs flex items-center gap-1">
+                        <span class="material-symbols-outlined text-[13px] {{ $rIsClearance ? 'text-amber-600' : 'text-emerald-600' }}">{{ $rIsClearance ? 'local_offer' : 'verified' }}</span>
                         {{ $rGrade }}
                     </span>
                     @if($rDiscountPct > 0)
@@ -367,45 +369,43 @@
                         {{ $rDiscountPct }}% OFF
                     </span>
                     @endif
-                    <img src="{{ $rImage }}" alt="{{ $rTitle }}" onload="if(this.naturalWidth<=380||this.naturalHeight<=380) this.classList.add('scale-110')" class="tilt-3d-pop max-h-48 w-auto object-contain group-hover:scale-105 transition-transform duration-300" onerror="this.src='https://placehold.co/400x300?text=Appliance';" />
+                    <img src="{{ $rImage }}" alt="{{ $rTitle }}" class="tilt-3d-pop w-full h-full object-contain group-hover:scale-105 transition-transform duration-300" onerror="this.src='https://placehold.co/400x300?text=Appliance';" />
                 </a>
                 <div class="p-5 flex-1 flex flex-col justify-between gap-3">
                     <div>
-                        <div class="flex items-center gap-2 mb-1">
-                            <span class="text-[11px] text-primary uppercase font-bold tracking-wider font-headline">{{ $rCategory }}</span>
-                            <span class="text-slate-400">•</span>
-                            <span class="text-[11px] text-slate-500 font-medium">{{ $rSize }}</span>
+                        <div class="flex items-center justify-between gap-2 mb-1">
+                            <span class="text-[11px] {{ $rIsClearance ? 'text-amber-700' : 'text-primary' }} uppercase font-bold tracking-wider font-headline">{{ $rCategory }} • {{ $rSize }}</span>
                         </div>
-                        <a href="{{ route('buy-product.show', ['type' => 'second_hand', 'id' => $rId]) }}" class="block">
-                            <h3 class="font-headline font-bold text-sm text-slate-900 line-clamp-2 group-hover:text-primary transition-colors">
+                        <a href="{{ route('buy-product.show', ['type' => $rType, 'id' => $rId]) }}" class="block">
+                            <h3 class="font-headline font-semibold text-xs text-slate-900 line-clamp-2 group-hover:text-primary transition-colors">
                                 {{ $rTitle }}
                             </h3>
                         </a>
-                        <p class="text-xs text-slate-500 mt-1">Brand: <strong class="text-slate-700">{{ $rBrand }}</strong></p>
+                        <p class="text-[11px] text-slate-500 mt-1">Brand: <strong class="text-slate-700">{{ $rBrand }}</strong></p>
                     </div>
                     <div>
                         <div class="flex items-center justify-between py-2 text-xs text-slate-500 border-t border-slate-100">
-                            <span class="flex items-center gap-1 text-brand-green-deep font-semibold">
+                            <span class="flex items-center gap-1 text-brand-green-deep font-semibold text-[11px]">
                                 <span class="material-symbols-outlined text-[15px]">verified_user</span>
                                 {{ $rWarranty }}
                             </span>
                             <span class="text-[11px] text-slate-500">Certified Unit</span>
                         </div>
                         <div class="flex flex-wrap items-baseline gap-x-2 gap-y-1 pt-1 mb-3">
-                            <span class="text-2xl font-headline font-black text-slate-900 whitespace-nowrap">₹{{ number_format($rPrice) }}</span>
+                            <span class="text-lg font-headline font-semibold text-slate-900 whitespace-nowrap">₹{{ number_format($rPrice) }}</span>
                             @if($rOrigPrice > $rPrice)
                                 <span class="text-xs text-slate-400 line-through whitespace-nowrap">₹{{ number_format($rOrigPrice) }}</span>
-                                <span class="text-[10px] text-emerald-700 font-bold bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full whitespace-nowrap shrink-0">Save ₹{{ number_format($rOrigPrice - $rPrice) }}</span>
+                                <span class="text-[10px] text-amber-700 font-semibold bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-full whitespace-nowrap shrink-0">Save ₹{{ number_format($rOrigPrice - $rPrice) }}</span>
                             @else
-                                <span class="text-[11px] text-emerald-700 font-bold bg-emerald-50 px-2 py-0.5 rounded-full whitespace-nowrap shrink-0">All-inclusive Price</span>
+                                <span class="text-[11px] text-emerald-700 font-semibold bg-emerald-50 px-2 py-0.5 rounded-full whitespace-nowrap shrink-0">All-inclusive Price</span>
                             @endif
                         </div>
                         <div class="grid grid-cols-2 gap-2">
-                            <button type="button" onclick="homeBuyAction({{ $rId }}, '{{ addslashes($rTitle) }}', false)" class="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-900 text-xs font-bold font-headline transition-all active:scale-[0.97]">
+                            <button type="button" onclick="homeBuyAction({{ $rId }}, '{{ addslashes($rTitle) }}', false, '{{ $rType }}')" class="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-emerald-50 hover:text-primary text-slate-900 text-xs font-bold font-headline transition-all active:scale-[0.97]">
                                 <span class="material-symbols-outlined text-[16px]">add_shopping_cart</span>
                                 <span>Add Cart</span>
                             </button>
-                            <a href="{{ route('buy-product.show', ['type' => 'second_hand', 'id' => $rId]) }}" class="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-primary hover:bg-brand-green-deep text-white text-xs font-bold font-headline transition-all shadow-xs active:scale-[0.97]">
+                            <a href="{{ route('buy-product.show', ['type' => $rType, 'id' => $rId]) }}" class="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-primary hover:bg-brand-green-deep text-white text-xs font-bold font-headline transition-all shadow-xs active:scale-[0.97]">
                                 <span>Buy Now</span>
                                 <span class="material-symbols-outlined text-[16px]">bolt</span>
                             </a>
@@ -1041,11 +1041,20 @@
         }
     }
 
-    async function homeBuyAction(productId, title, isBuyNow) {
+    async function homeBuyAction(productId, title, isBuyNow, productType = 'second_hand') {
         if (typeof requireAuth === 'function' && !requireAuth()) {
             return;
         }
         const token = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
+        const payload = {
+            product_type: productType,
+            quantity: 1
+        };
+        if (productType === 'clearance') {
+            payload.clearance_product_id = productId;
+        } else {
+            payload.second_hand_product_id = productId;
+        }
         try {
             const res = await fetch('{{ route("cart.add") }}', {
                 method: 'POST',
@@ -1054,11 +1063,7 @@
                     'Accept': 'application/json',
                     'X-CSRF-TOKEN': token
                 },
-                body: JSON.stringify({
-                    second_hand_product_id: productId,
-                    product_type: 'second_hand',
-                    quantity: 1
-                })
+                body: JSON.stringify(payload)
             });
             const data = await res.json();
             if (data && data.success) {
