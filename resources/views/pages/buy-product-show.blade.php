@@ -93,7 +93,7 @@
                             <span class="text-xs font-semibold text-slate-500">Brand: <strong class="text-slate-800">{{ $brand }}</strong></span>
                         </div>
 
-                        <h1 class="font-headline text-lg sm:text-xl font-semibold text-slate-900 leading-snug tracking-tight">
+                        <h1 class="font-headline text-lg sm:text-xl font-bold text-slate-900 leading-snug tracking-tight">
                             {{ $title }}
                         </h1>
 

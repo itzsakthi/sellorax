@@ -321,7 +321,7 @@
         <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
             <div>
                 <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white border border-emerald-200 text-xs font-bold font-headline uppercase tracking-wider text-primary shadow-2xs">Certified Quality Store</span>
-                <h2 class="font-headline text-2xl sm:text-3xl font-extrabold text-slate-900 mt-2 tracking-tight">Buy Certified Refurbished Electronics</h2>
+                <h2 class="font-headline text-2xl sm:text-3xl font-extrabold text-slate-900 mt-2 tracking-tight">Buy Factory Outlet Stocks</h2>
                 <p class="text-xs sm:text-sm text-slate-600 mt-1">Inspected with our 24-point audit, 6 months warranty, and free Chennai delivery.</p>
             </div>
             <a href="{{ route('buy-product') }}" class="inline-flex items-center gap-1.5 text-xs font-headline font-bold text-primary hover:underline">
