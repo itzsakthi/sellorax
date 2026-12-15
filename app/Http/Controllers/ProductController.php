@@ -7,16 +7,30 @@ use App\Models\ClearanceProduct;
 use App\Models\Product;
 use App\Models\ScrapRequest;
 use App\Models\SecondHandProduct;
+use App\Support\LocationHelper;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 
 class ProductController extends Controller
 {
+    private const PER_PAGE_OPTIONS = [5, 10, 25, 50];
+
+    private function resolvePerPage(Request $request, int $default = 10): int
+    {
+        $perPage = (int) $request->query('per_page', $default);
+        return in_array($perPage, self::PER_PAGE_OPTIONS, true) ? $perPage : $default;
+    }
+
     /**
-     * Buy Product Page - 2nd Hand Products from shared DB
+     * Buy Product Page - 2nd Hand & Clearance Products from shared DB
      */
     public function buyProduct(Request $request)
     {
+        $perPage = $this->resolvePerPage($request, 10);
+        $perPageOptions = self::PER_PAGE_OPTIONS;
+        $search = trim((string) $request->query('search', ''));
+        $sort = $request->query('sort', 'featured');
+
         try {
             $type = $request->query('type', $request->query('sub_category', 'second_hand'));
             $isClearance = ($type === 'clearance');
@@ -24,25 +38,44 @@ class ProductController extends Controller
             $modelClass = $isClearance ? ClearanceProduct::class : SecondHandProduct::class;
             $query = $modelClass::where('status', 'active');
 
+            // Search filter (works across all pages)
+            if ($search !== '') {
+                $like = "%{$search}%";
+                $query->where(function ($q) use ($like) {
+                    $q->where('title', 'like', $like)
+                      ->orWhere('brand', 'like', $like)
+                      ->orWhere('category', 'like', $like)
+                      ->orWhere('size', 'like', $like);
+                });
+            }
+
             // Category filter
             $selectedCategory = $request->query('category', 'all');
-            if ($selectedCategory !== 'all') {
+            if ($selectedCategory !== 'all' && $selectedCategory !== '') {
                 $query->where('category', $selectedCategory);
             }
 
             // Brand filter
+            $selectedBrands = [];
             if ($request->filled('brands')) {
-                $brands = is_array($request->brands) ? $request->brands : explode(',', $request->brands);
-                $query->whereIn('brand', $brands);
+                $rawBrands = $request->query('brands');
+                $selectedBrands = array_values(array_filter(array_map('trim', is_array($rawBrands) ? $rawBrands : explode(',', (string) $rawBrands))));
+                if (!empty($selectedBrands)) {
+                    $query->whereIn('brand', $selectedBrands);
+                }
             }
 
+            // Dynamic max price ceiling for slider
+            $dbMaxPrice = (float) ($modelClass::where('status', 'active')->max('price') ?? 0);
+            $catalogMaxPrice = max(60000, (int) (ceil($dbMaxPrice / 5000) * 5000));
+
             // Max price filter
-            if ($request->filled('max_price')) {
-                $query->where('price', '<=', (float) $request->max_price);
+            $selectedMaxPrice = $request->filled('max_price') ? (float) $request->query('max_price') : $catalogMaxPrice;
+            if ($request->filled('max_price') && $selectedMaxPrice < $catalogMaxPrice) {
+                $query->where('price', '<=', $selectedMaxPrice);
             }
 
             // Sorting
-            $sort = $request->query('sort', 'featured');
             switch ($sort) {
                 case 'price_low':
                     $query->orderBy('price', 'asc');
@@ -58,7 +91,7 @@ class ProductController extends Controller
                     break;
             }
 
-            $products = $query->paginate(12)->withQueryString();
+            $products = $query->paginate($perPage)->withQueryString();
 
             // Counts for subcategories
             $secondHandCount = SecondHandProduct::where('status', 'active')->count();
@@ -70,6 +103,7 @@ class ProductController extends Controller
                 ->where('brand', '!=', '')
                 ->where('brand', '!=', 'Others')
                 ->distinct()
+                ->orderBy('brand')
                 ->pluck('brand')
                 ->values();
 
@@ -78,20 +112,39 @@ class ProductController extends Controller
                 ->whereNotNull('category')
                 ->where('category', '!=', '')
                 ->distinct()
+                ->orderBy('category')
                 ->pluck('category')
                 ->values();
 
         } catch (\Exception $e) {
-            $products = new \Illuminate\Pagination\LengthAwarePaginator([], 0, 12);
+            $products = new \Illuminate\Pagination\LengthAwarePaginator([], 0, $perPage);
             $selectedCategory = 'all';
+            $selectedBrands = [];
             $availableBrands = collect();
             $availableCategories = collect();
             $type = 'second_hand';
             $secondHandCount = 0;
             $clearanceCount = 0;
+            $catalogMaxPrice = 60000;
+            $selectedMaxPrice = 60000;
         }
 
-        return view('pages.buy-product', compact('products', 'selectedCategory', 'availableBrands', 'availableCategories', 'type', 'secondHandCount', 'clearanceCount'));
+        return view('pages.buy-product', compact(
+            'products',
+            'selectedCategory',
+            'selectedBrands',
+            'availableBrands',
+            'availableCategories',
+            'type',
+            'secondHandCount',
+            'clearanceCount',
+            'perPage',
+            'perPageOptions',
+            'search',
+            'sort',
+            'catalogMaxPrice',
+            'selectedMaxPrice'
+        ));
     }
 
     /**
@@ -122,27 +175,48 @@ class ProductController extends Controller
      */
     public function sellScrap(Request $request)
     {
+        $perPage = $this->resolvePerPage($request, 10);
+        $perPageOptions = self::PER_PAGE_OPTIONS;
+        $search = trim((string) $request->query('search', ''));
+        $selectedCategory = $request->query('category', 'all');
+
         try {
-            $categories = Category::with(['subCategories', 'products.subCategory', 'products.brand', 'products.attribute'])->get();
+            $categories = Category::orderBy('name')->get();
 
             $productsQuery = Product::with(['category', 'subCategory', 'attribute', 'brand'])
                 ->where('status', 'active');
 
-            $selectedCategory = $request->query('category', 'all');
-            if ($selectedCategory !== 'all') {
+            if ($selectedCategory !== 'all' && $selectedCategory !== '') {
                 $productsQuery->whereHas('category', function ($q) use ($selectedCategory) {
                     $q->where('slug', $selectedCategory)->orWhere('name', $selectedCategory);
                 });
             }
 
-            $scrapProducts = $productsQuery->latest()->get();
+            if ($search !== '') {
+                $like = "%{$search}%";
+                $productsQuery->where(function ($q) use ($like) {
+                    $q->where('name', 'like', $like)
+                      ->orWhereHas('category', fn ($cq) => $cq->where('name', 'like', $like))
+                      ->orWhereHas('subCategory', fn ($sq) => $sq->where('name', 'like', $like))
+                      ->orWhereHas('brand', fn ($bq) => $bq->where('name', 'like', $like));
+                });
+            }
+
+            $scrapProducts = $productsQuery->latest()->paginate($perPage)->withQueryString();
         } catch (\Exception $e) {
             $categories = collect();
-            $scrapProducts = collect();
+            $scrapProducts = new \Illuminate\Pagination\LengthAwarePaginator([], 0, $perPage);
             $selectedCategory = 'all';
         }
 
-        return view('pages.sell-scrap', compact('scrapProducts', 'categories', 'selectedCategory'));
+        return view('pages.sell-scrap', compact(
+            'scrapProducts',
+            'categories',
+            'selectedCategory',
+            'perPage',
+            'perPageOptions',
+            'search'
+        ));
     }
 
     /**
@@ -193,8 +267,8 @@ class ProductController extends Controller
             return redirect()->route('sell-scrap')->with('error', 'Please sign in first to schedule scrap pickup.');
         }
 
-        // Strict address check
-        if (empty(trim($user->address ?? ''))) {
+        // Strict address/location check
+        if (!LocationHelper::userHasLocation($user)) {
             $profileUrl = route('profile', ['return_to' => route('sell-scrap')]) . '#addressSection';
             if ($request->wantsJson()) {
                 return response()->json([
@@ -213,21 +287,25 @@ class ProductController extends Controller
         $pincode = trim($request->input('override_pincode', $user->pincode ?: '600001'));
         $locality = trim($request->input('override_locality', $user->locality ?: 'Chennai Service Zone'));
 
-        // Strict Chennai validation
-        $isChennaiPincode = str_starts_with($pincode, '600');
-        $isChennaiCity = str_contains(strtolower($address . ' ' . $locality . ' ' . ($user->city ?? '')), 'chennai');
-        if (!$isChennaiPincode && !$isChennaiCity) {
+        // Strict Chennai validation (600xxx pincode required)
+        $isChennaiPincode = (bool) preg_match('/^600\d{3}$/', $pincode);
+        if (!$isChennaiPincode) {
             if ($request->wantsJson()) {
                 return response()->json([
                     'success' => false,
-                    'message' => 'Doorstep scrap pickup is currently exclusive to Chennai (600xxx).',
+                    'message' => 'Doorstep scrap pickup is strictly exclusive to Chennai pincodes (600xxx).',
                 ], 422);
             }
-            return redirect()->route('sell-scrap')->with('error', 'Doorstep scrap pickup is currently exclusive to Chennai (600xxx).');
+            return redirect()->route('sell-scrap')->with('error', 'Doorstep scrap pickup is strictly exclusive to Chennai pincodes (600xxx).');
         }
 
         $userName = $user->name;
         $mobile = $request->input('mobile', $user->phone ?: '+91 98400 12345');
+
+        $sameAsProfile = trim($address) === trim((string) ($user->address ?? ''));
+        $loc = ($request->filled('override_map_link') || $request->filled('override_latitude'))
+            ? LocationHelper::resolveLocationData($request->input('override_latitude'), $request->input('override_longitude'), $request->input('override_map_link'))
+            : ($sameAsProfile ? ['latitude' => $user->latitude, 'longitude' => $user->longitude, 'map_link' => $user->map_link] : ['latitude' => null, 'longitude' => null, 'map_link' => null]);
 
         $reqNumber = 'SCR-' . strtoupper(Str::random(6));
 
@@ -244,6 +322,9 @@ class ProductController extends Controller
             'locality' => $locality,
             'address' => $address,
             'pincode' => $pincode,
+            'latitude' => $loc['latitude'],
+            'longitude' => $loc['longitude'],
+            'map_link' => $loc['map_link'],
             'pickup_slot' => $request->input('pickup_slot', 'Tomorrow • Morning Slot'),
             'status' => 'Pending',
         ]);

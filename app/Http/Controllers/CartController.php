@@ -8,6 +8,7 @@ use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\SecondHandProduct;
 use App\Models\User;
+use App\Support\LocationHelper;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
@@ -264,8 +265,8 @@ class CartController extends Controller
             return redirect()->route('cart')->with('error', 'Please sign in to complete your checkout.');
         }
 
-        // Strict address check: user must have a base address in profile
-        if (empty(trim($user->address ?? ''))) {
+        // Strict address/location check: user must have a text address or GPS/map pin in profile
+        if (!LocationHelper::userHasLocation($user)) {
             $profileUrl = route('profile', ['return_to' => route('cart')]) . '#addressSection';
             if ($request->wantsJson()) {
                 return response()->json([
@@ -280,21 +281,23 @@ class CartController extends Controller
         }
 
         // Allow temporary address override for this specific order without overwriting user's permanent profile
-        $shippingAddress = trim($request->input('override_address', $user->address));
+        $shippingAddress = trim((string) $request->input('override_address', $user->address ?? ''));
+        if ($shippingAddress === '' && LocationHelper::userHasLocation($user)) {
+            $shippingAddress = 'Exact Location Pin (See Map Link)';
+        }
         $pincode = trim($request->input('override_pincode', $user->pincode ?: '600001'));
         $locality = trim($request->input('override_locality', $user->locality ?: 'Chennai Service Zone'));
 
-        // Strict Chennai validation: Pincode must start with 600 or city must contain Chennai
-        $isChennaiPincode = str_starts_with($pincode, '600');
-        $isChennaiCity = str_contains(strtolower($locality), 'chennai') || str_contains(strtolower($user->city ?? ''), 'chennai');
-        if (!$isChennaiPincode && !$isChennaiCity) {
+        // Strict Chennai validation: 6-digit 600xxx pincode required
+        $isChennaiPincode = (bool) preg_match('/^600\d{3}$/', $pincode);
+        if (!$isChennaiPincode) {
             if ($request->wantsJson()) {
                 return response()->json([
                     'success' => false,
-                    'message' => 'Doorstep delivery is currently exclusive to Chennai (600xxx).',
+                    'message' => 'Doorstep delivery is strictly exclusive to Chennai pincodes (600xxx).',
                 ], 422);
             }
-            return redirect()->route('cart')->with('error', 'Doorstep delivery is currently exclusive to Chennai (600xxx).');
+            return redirect()->route('cart')->with('error', 'Doorstep delivery is strictly exclusive to Chennai pincodes (600xxx).');
         }
 
         $sessionId = $this->getSessionId($request);
@@ -321,6 +324,11 @@ class CartController extends Controller
             $subtotal += ($itemPrice * $item->quantity);
         }
 
+        $sameAsProfile = trim($shippingAddress) === trim((string) ($user->address ?? ''));
+        $loc = ($request->filled('override_map_link') || $request->filled('override_latitude'))
+            ? LocationHelper::resolveLocationData($request->input('override_latitude'), $request->input('override_longitude'), $request->input('override_map_link'))
+            : ($sameAsProfile ? ['latitude' => $user->latitude, 'longitude' => $user->longitude, 'map_link' => $user->map_link] : ['latitude' => null, 'longitude' => null, 'map_link' => null]);
+
         $orderNumber = 'ORD-' . strtoupper(Str::random(6));
 
         $order = Order::create([
@@ -332,6 +340,9 @@ class CartController extends Controller
             'shipping_address' => $shippingAddress,
             'locality' => $locality,
             'pincode' => $pincode,
+            'latitude' => $loc['latitude'],
+            'longitude' => $loc['longitude'],
+            'map_link' => $loc['map_link'],
             'subtotal' => $subtotal,
             'delivery_fee' => 0.00,
             'total_amount' => $subtotal,

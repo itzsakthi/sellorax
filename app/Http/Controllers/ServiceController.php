@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\ServiceAppliance;
 use App\Models\ServiceRequest;
 use App\Models\User;
+use App\Support\LocationHelper;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
@@ -67,8 +68,8 @@ class ServiceController extends Controller
             return redirect()->route('service-request')->with('error', 'Please sign in first to book a service request.');
         }
 
-        // Strict address check from profile
-        if (empty(trim($user->address ?? ''))) {
+        // Strict address/location check from profile
+        if (!\App\Support\LocationHelper::userHasLocation($user)) {
             $profileUrl = route('profile', ['return_to' => route('service-request')]) . '#addressSection';
             if ($request->wantsJson()) {
                 return response()->json([
@@ -82,21 +83,22 @@ class ServiceController extends Controller
             return redirect()->to($profileUrl)->with('error', 'Please enter your doorstep address in your profile before scheduling service.');
         }
 
-        $address = trim($request->input('override_address', $user->address));
-        $pincode = trim($request->input('override_pincode', $user->pincode ?: '600001'));
-        $locality = trim($request->input('override_locality', $user->locality ?: 'Chennai Service Zone'));
+        $address = trim((string) $user->address);
+        $pincode = trim((string) ($user->pincode ?? ''));
+        $locality = trim((string) ($user->locality ?: 'Chennai'));
 
-        // Strict Chennai check
-        $isChennaiPincode = str_starts_with($pincode, '600');
-        $isChennaiCity = str_contains(strtolower($address . ' ' . $locality . ' ' . ($user->city ?? '')), 'chennai');
-        if (!$isChennaiPincode && !$isChennaiCity) {
+        // Strict Chennai validation: only profile address with valid 600xxx pincode
+        $isChennaiPincode = (bool) preg_match('/^600\d{3}$/', $pincode);
+        if (!$isChennaiPincode) {
+            $profileUrl = route('profile', ['return_to' => route('service-request')]) . '#addressSection';
             if ($request->wantsJson()) {
                 return response()->json([
                     'success' => false,
-                    'message' => 'Doorstep service is currently exclusive to Chennai (600xxx).',
+                    'message' => 'Doorstep service is strictly available only for Chennai pincodes (600xxx). Please update your Profile pincode.',
+                    'profile_url' => $profileUrl,
                 ], 422);
             }
-            return redirect()->route('service-request')->with('error', 'Doorstep service is currently exclusive to Chennai (600xxx).');
+            return redirect()->to($profileUrl)->with('error', 'Doorstep service is strictly available only for Chennai pincodes (600xxx).');
         }
 
         $request->validate([
@@ -111,6 +113,12 @@ class ServiceController extends Controller
         $slot = $request->input('slot', 'Today • Morning Window (09:00 AM - 12:00 PM)');
         $estimatedAmount = (float) $request->input('estimated_amount', 199.00);
 
+        $loc = [
+            'latitude' => $user->latitude,
+            'longitude' => $user->longitude,
+            'map_link' => $user->map_link,
+        ];
+
         $bookingNumber = 'SRV-' . strtoupper(Str::random(6));
 
         $serviceRequest = ServiceRequest::create([
@@ -124,6 +132,9 @@ class ServiceController extends Controller
             'locality' => $locality,
             'address' => $address,
             'pincode' => $pincode,
+            'latitude' => $loc['latitude'],
+            'longitude' => $loc['longitude'],
+            'map_link' => $loc['map_link'],
             'slot' => $slot,
             'inspection_fee' => 199.00,
             'estimated_amount' => $estimatedAmount,

@@ -44,12 +44,12 @@
 
         <!-- 2 SUBCATEGORIES SWITCHER TABS (Apple Segmented Style) -->
         <div class="flex items-center gap-3 p-1.5 bg-slate-200/60 rounded-2xl max-w-md mb-6 shadow-inner">
-            <a href="{{ route('buy-product', ['type' => 'second_hand']) }}" class="flex-1 flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl text-xs sm:text-sm font-headline font-bold transition-all {{ $type !== 'clearance' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600 hover:text-slate-900' }}">
+            <a href="{{ route('buy-product', ['type' => 'second_hand', 'per_page' => $perPage]) }}" class="flex-1 flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl text-xs sm:text-sm font-headline font-bold transition-all {{ $type !== 'clearance' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600 hover:text-slate-900' }}">
                 <span class="material-symbols-outlined text-[18px] text-emerald-600">recycling</span>
                 <span>2nd Hand Products</span>
                 <span class="px-1.5 py-0.5 rounded-md text-[10px] {{ $type !== 'clearance' ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-300 text-slate-700' }}">{{ $secondHandCount }}</span>
             </a>
-            <a href="{{ route('buy-product', ['type' => 'clearance']) }}" class="flex-1 flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl text-xs sm:text-sm font-headline font-bold transition-all {{ $type === 'clearance' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600 hover:text-slate-900' }}">
+            <a href="{{ route('buy-product', ['type' => 'clearance', 'per_page' => $perPage]) }}" class="flex-1 flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl text-xs sm:text-sm font-headline font-bold transition-all {{ $type === 'clearance' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600 hover:text-slate-900' }}">
                 <span class="material-symbols-outlined text-[18px] text-amber-600">local_offer</span>
                 <span>Buy Clearance Stock</span>
                 <span class="px-1.5 py-0.5 rounded-md text-[10px] {{ $type === 'clearance' ? 'bg-amber-100 text-amber-800' : 'bg-slate-300 text-slate-700' }}">{{ $clearanceCount }}</span>
@@ -58,13 +58,13 @@
 
         <!-- Dynamic Category Filter Pills -->
         <div class="flex items-center gap-2 overflow-x-auto pb-2 -mb-2 no-scrollbar" id="categoryPillContainer">
-            <a href="{{ route('buy-product', ['type' => $type]) }}" class="category-pill flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-headline font-bold whitespace-nowrap transition-all {{ $selectedCategory === 'all' ? 'bg-primary text-white shadow-xs' : 'bg-surface-container-lowest hover:bg-white text-slate-700 border border-slate-200/60' }}">
+            <a href="{{ route('buy-product', array_filter(['type' => $type, 'search' => $search ?: null, 'per_page' => $perPage, 'sort' => $sort !== 'featured' ? $sort : null])) }}" class="category-pill flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-headline font-bold whitespace-nowrap transition-all {{ $selectedCategory === 'all' ? 'bg-primary text-white shadow-xs' : 'bg-surface-container-lowest hover:bg-white text-slate-700 border border-slate-200/60' }}">
                 <span class="material-symbols-outlined text-[18px]">apps</span>
-                <span>All Appliances ({{ $products->total() }})</span>
+                <span>All Appliances</span>
             </a>
             @foreach($availableCategories as $cat)
-                <a href="{{ route('buy-product', ['type' => $type, 'category' => $cat]) }}" class="category-pill flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-headline font-semibold whitespace-nowrap transition-all border border-slate-200/60 {{ $selectedCategory === $cat ? 'bg-primary text-white shadow-xs' : 'bg-surface-container-lowest hover:bg-white text-slate-700' }}">
-                    <span class="material-symbols-outlined text-[18px] text-primary">devices</span>
+                <a href="{{ route('buy-product', array_filter(['type' => $type, 'category' => $cat, 'search' => $search ?: null, 'per_page' => $perPage, 'sort' => $sort !== 'featured' ? $sort : null])) }}" class="category-pill flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-headline font-semibold whitespace-nowrap transition-all border border-slate-200/60 {{ $selectedCategory === $cat ? 'bg-primary text-white shadow-xs' : 'bg-surface-container-lowest hover:bg-white text-slate-700' }}">
+                    <span class="material-symbols-outlined text-[18px] {{ $selectedCategory === $cat ? 'text-white' : 'text-primary' }}">devices</span>
                     <span>{{ $cat }}</span>
                 </a>
             @endforeach
@@ -84,33 +84,40 @@
                         <span class="material-symbols-outlined text-[18px] text-primary">tune</span>
                         Filters
                     </span>
-                    <a href="{{ route('buy-product', ['type' => $type]) }}" class="text-xs font-semibold text-primary hover:underline">Reset All</a>
+                    <a href="{{ route('buy-product', ['type' => $type, 'per_page' => $perPage]) }}" class="text-xs font-semibold text-primary hover:underline">Reset All</a>
                 </div>
 
                 <!-- Price Slider Filter -->
                 <div class="space-y-2">
                     <div class="flex justify-between text-xs font-bold text-on-surface">
                         <span>Max Price</span>
-                        <span id="priceDisplay" class="text-primary font-headline">₹50,000</span>
+                        <span id="priceDisplay" class="text-primary font-headline">₹{{ number_format($selectedMaxPrice) }}</span>
                     </div>
-                    <input type="range" id="priceRange" min="2000" max="60000" step="500" value="50000" class="w-full accent-primary h-1.5 bg-slate-200 rounded-lg cursor-pointer" />
+                    <input type="range" id="priceRange" min="2000" max="{{ $catalogMaxPrice }}" step="500" value="{{ $selectedMaxPrice }}" class="w-full accent-primary h-1.5 bg-slate-200 rounded-lg cursor-pointer" />
                     <div class="flex justify-between text-[11px] text-slate-text-subtle font-medium">
                         <span>₹2,000</span>
-                        <span>₹30,000</span>
-                        <span>₹60,000</span>
+                        <span>₹{{ number_format((int) ($catalogMaxPrice / 2)) }}</span>
+                        <span>₹{{ number_format($catalogMaxPrice) }}</span>
                     </div>
                 </div>
 
                 <!-- Dynamic Brands Filter -->
                 <div class="space-y-2.5 pt-2 border-t border-slate-100">
-                    <span class="text-xs font-bold text-on-surface block">Brand</span>
-                    <div class="space-y-2 text-xs text-slate-text-body" id="brandsContainer">
-                        @foreach($availableBrands as $brand)
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold text-on-surface block">Brand</span>
+                        @if(!empty($selectedBrands))
+                        <button type="button" onclick="clearBrandFilters()" class="text-[11px] text-primary font-semibold hover:underline">Clear</button>
+                        @endif
+                    </div>
+                    <div class="space-y-2 text-xs text-slate-text-body max-h-56 overflow-y-auto pr-1" id="brandsContainer">
+                        @forelse($availableBrands as $brand)
                             <label class="flex items-center gap-2.5 cursor-pointer hover:text-on-surface">
-                                <input type="checkbox" checked class="brand-filter w-4 h-4 rounded text-primary accent-primary" value="{{ $brand }}" onchange="applyFilters()" />
+                                <input type="checkbox" {{ in_array($brand, $selectedBrands ?? [], true) ? 'checked' : '' }} class="brand-filter w-4 h-4 rounded text-primary accent-primary" value="{{ $brand }}" onchange="applyServerFilters()" />
                                 <span>{{ $brand }}</span>
                             </label>
-                        @endforeach
+                        @empty
+                            <p class="text-[11px] text-slate-400">No brands available</p>
+                        @endforelse
                     </div>
                 </div>
             </div>
@@ -137,19 +144,48 @@
         <!-- Catalog Grid (Col 4-12) -->
         <main class="lg:col-span-9 flex flex-col gap-6">
             
-            <!-- Controls Topbar -->
-            <div class="bg-surface-container-lowest p-4 rounded-2xl border border-slate-100 shadow-xs flex flex-col sm:flex-row items-center justify-between gap-3">
-                <div class="text-xs text-slate-text-subtle font-medium">
-                    Showing <strong id="productCount" class="text-on-surface font-bold">{{ $products->count() }} appliances</strong> of {{ $products->total() }} matching criteria
+            <!-- Controls Topbar: Search & Sort (Per-page is in the bottom pagination bar) -->
+            <div class="bg-surface-container-lowest p-4 rounded-2xl border border-slate-200/70 shadow-xs flex flex-col gap-3">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+                    <!-- Search Bar -->
+                    <form onsubmit="event.preventDefault(); applyServerFilters();" class="flex-1 flex items-center gap-2">
+                        <div class="relative flex-1">
+                            <span class="material-symbols-outlined text-slate-400 text-[18px] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none">search</span>
+                            <input type="text" id="buySearchInput" value="{{ $search }}" placeholder="Search {{ $type === 'clearance' ? 'clearance stock' : 'refurbished appliances' }} by title, brand, size..." class="w-full pl-9 pr-8 py-2 rounded-xl bg-surface-container-low border border-slate-200/80 text-xs font-medium text-on-surface focus:outline-none focus:bg-white focus:ring-2 focus:ring-primary/20 focus:border-primary" />
+                            @if($search !== '')
+                            <button type="button" onclick="clearSearchFilter()" aria-label="Clear search" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700">
+                                <span class="material-symbols-outlined text-[16px]">close</span>
+                            </button>
+                            @endif
+                        </div>
+                        <button type="submit" class="px-4 py-2 rounded-xl bg-primary hover:bg-brand-green-deep text-white font-headline font-bold text-xs transition-all shrink-0">
+                            Search
+                        </button>
+                    </form>
+
+                    <!-- Sort -->
+                    <div class="flex items-center justify-end gap-2">
+                        <label for="buySortSelect" class="text-xs text-slate-text-subtle whitespace-nowrap">Sort by:</label>
+                        <select id="buySortSelect" onchange="applyServerFilters()" class="bg-surface-container-low border border-slate-200/80 rounded-xl px-3 py-2 text-xs font-semibold text-on-surface focus:outline-none focus:ring-1 focus:ring-primary">
+                            <option value="featured" {{ $sort == 'featured' ? 'selected' : '' }}>Featured</option>
+                            <option value="price_low" {{ $sort == 'price_low' ? 'selected' : '' }}>Price: Low to High</option>
+                            <option value="price_high" {{ $sort == 'price_high' ? 'selected' : '' }}>Price: High to Low</option>
+                            <option value="newest" {{ $sort == 'newest' ? 'selected' : '' }}>Newly Added</option>
+                        </select>
+                    </div>
                 </div>
-                <div class="flex items-center gap-2 w-full sm:w-auto justify-end">
-                    <span class="text-xs text-slate-text-subtle">Sort by:</span>
-                    <select onchange="handleSortChange(this.value)" class="bg-surface-container-low border border-slate-200/80 rounded-xl px-3 py-1.5 text-xs font-semibold text-on-surface focus:outline-none focus:ring-1 focus:ring-primary">
-                        <option value="featured" {{ request('sort') == 'featured' ? 'selected' : '' }}>Featured & Recommended</option>
-                        <option value="price_low" {{ request('sort') == 'price_low' ? 'selected' : '' }}>Price: Low to High</option>
-                        <option value="price_high" {{ request('sort') == 'price_high' ? 'selected' : '' }}>Price: High to Low</option>
-                        <option value="newest" {{ request('sort') == 'newest' ? 'selected' : '' }}>Newly Added</option>
-                    </select>
+
+                <div class="text-xs text-slate-text-subtle font-medium flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100">
+                    <span>
+                        @if($products->total() > 0)
+                            Showing <strong id="productCount" class="text-on-surface font-bold">{{ $products->firstItem() }}–{{ $products->lastItem() }}</strong> of <strong class="text-on-surface font-bold">{{ $products->total() }}</strong> matching appliances
+                        @else
+                            <strong id="productCount" class="text-on-surface font-bold">0</strong> matching appliances
+                        @endif
+                    </span>
+                    @if($search !== '' || $selectedCategory !== 'all' || !empty($selectedBrands) || $selectedMaxPrice < $catalogMaxPrice)
+                        <a href="{{ route('buy-product', ['type' => $type, 'per_page' => $perPage]) }}" class="text-primary font-bold hover:underline">Clear active filters</a>
+                    @endif
                 </div>
             </div>
 
@@ -263,21 +299,30 @@
                             <span class="material-symbols-outlined text-[32px]">{{ $type === 'clearance' ? 'local_offer' : 'storefront' }}</span>
                         </div>
                         <h3 class="font-headline font-bold text-base text-on-surface">
-                            {{ $type === 'clearance' ? 'No Clearance Stock Listed Yet' : 'No Refurbished Appliances Listed Yet' }}
+                            @if($search !== '' || $selectedCategory !== 'all' || !empty($selectedBrands) || $selectedMaxPrice < $catalogMaxPrice)
+                                No Matching Products Found
+                            @else
+                                {{ $type === 'clearance' ? 'No Clearance Stock Listed Yet' : 'No Refurbished Appliances Listed Yet' }}
+                            @endif
                         </h3>
                         <p class="text-xs text-slate-text-subtle max-w-sm mx-auto">
-                            Products added from the Admin Console will immediately appear in this live catalog.
+                            @if($search !== '' || $selectedCategory !== 'all' || !empty($selectedBrands) || $selectedMaxPrice < $catalogMaxPrice)
+                                Try adjusting your search term, brand selection, or price filter.
+                            @else
+                                Products added from the Admin Console will immediately appear in this live catalog.
+                            @endif
                         </p>
+                        @if($search !== '' || $selectedCategory !== 'all' || !empty($selectedBrands) || $selectedMaxPrice < $catalogMaxPrice)
+                        <a href="{{ route('buy-product', ['type' => $type, 'per_page' => $perPage]) }}" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-primary text-white text-xs font-headline font-bold hover:bg-brand-green-deep transition-colors">
+                            Reset Filters
+                        </a>
+                        @endif
                     </div>
                 @endforelse
             </div>
 
             <!-- Dynamic Laravel Pagination -->
-            @if($products->hasPages())
-                <div class="mt-4 p-4 bg-surface-container-lowest rounded-2xl border border-slate-100 shadow-xs flex items-center justify-center">
-                    {{ $products->links() }}
-                </div>
-            @endif
+            @include('partials.pagination', ['paginator' => $products, 'label' => 'appliances'])
 
         </main>
     </div>
@@ -383,44 +428,71 @@
         }
     }
 
-    function handleSortChange(sortVal) {
-        const url = new URL(window.location.href);
-        url.searchParams.set('sort', sortVal);
-        window.location.href = url.toString();
-    }
-
     const priceRange = document.getElementById('priceRange');
     const priceDisplay = document.getElementById('priceDisplay');
-    const cards = document.querySelectorAll('.product-card');
+    const catalogMaxPrice = {{ (int) $catalogMaxPrice }};
 
     priceRange?.addEventListener('input', function(e) {
         const val = parseInt(e.target.value, 10);
         if (priceDisplay) priceDisplay.textContent = '₹' + val.toLocaleString('en-IN');
-        applyFilters();
     });
 
-    function applyFilters() {
-        const maxPrice = priceRange ? parseInt(priceRange.value, 10) : 999999;
-        const checkedBrands = Array.from(document.querySelectorAll('.brand-filter:checked')).map(el => el.value);
+    priceRange?.addEventListener('change', function() {
+        applyServerFilters();
+    });
 
-        let visibleCount = 0;
-        cards.forEach(card => {
-            const cardPrice = parseFloat(card.getAttribute('data-price') || '0');
-            const cardBrand = card.getAttribute('data-brand') || 'Others';
+    function clearSearchFilter() {
+        const input = document.getElementById('buySearchInput');
+        if (input) input.value = '';
+        applyServerFilters();
+    }
 
-            const matchPrice = cardPrice <= maxPrice;
-            const matchBrand = checkedBrands.length === 0 || checkedBrands.includes(cardBrand);
-
-            if (matchPrice && matchBrand) {
-                card.style.display = 'flex';
-                visibleCount++;
-            } else {
-                card.style.display = 'none';
-            }
+    function clearBrandFilters() {
+        document.querySelectorAll('.brand-filter').forEach(el => {
+            el.checked = false;
         });
+        applyServerFilters();
+    }
 
-        const countEl = document.getElementById('productCount');
-        if (countEl) countEl.textContent = `${visibleCount} appliances`;
+    function applyServerFilters() {
+        const url = new URL(window.location.href);
+        url.searchParams.set('type', '{{ $type }}');
+        url.searchParams.delete('page');
+
+        const searchVal = document.getElementById('buySearchInput')?.value.trim() || '';
+        if (searchVal) {
+            url.searchParams.set('search', searchVal);
+        } else {
+            url.searchParams.delete('search');
+        }
+
+        const perPageVal = document.getElementById('bottomPerPageSelect')?.value || '{{ $perPage }}';
+        if (perPageVal) {
+            url.searchParams.set('per_page', perPageVal);
+        }
+
+        const sortVal = document.getElementById('buySortSelect')?.value;
+        if (sortVal && sortVal !== 'featured') {
+            url.searchParams.set('sort', sortVal);
+        } else {
+            url.searchParams.delete('sort');
+        }
+
+        const maxVal = priceRange ? parseInt(priceRange.value, 10) : catalogMaxPrice;
+        if (maxVal < catalogMaxPrice) {
+            url.searchParams.set('max_price', String(maxVal));
+        } else {
+            url.searchParams.delete('max_price');
+        }
+
+        const checkedBrands = Array.from(document.querySelectorAll('.brand-filter:checked')).map(el => el.value);
+        if (checkedBrands.length > 0) {
+            url.searchParams.set('brands', checkedBrands.join(','));
+        } else {
+            url.searchParams.delete('brands');
+        }
+
+        window.location.href = url.toString();
     }
 </script>
 @endpush

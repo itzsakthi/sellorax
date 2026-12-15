@@ -299,39 +299,23 @@
             <div class="text-[11px] text-slate-500 font-mono" id="modalBookingSlot">-</div>
         </div>
 
-        <!-- Address Preview -->
+        <!-- Address Preview (Strictly from User Profile) -->
         <div class="p-4 rounded-2xl bg-surface-container-low border border-slate-200/80 space-y-1.5">
-            <div class="flex items-center justify-between">
-                <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500 font-headline">Service Visit Address</span>
-                <button type="button" onclick="toggleEditServiceAddress()" class="text-xs text-primary font-bold hover:underline flex items-center gap-1">
-                    <span class="material-symbols-outlined text-[15px]">edit</span>
-                    <span>Change for this visit</span>
-                </button>
+            <div class="flex items-center justify-between gap-2">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500 font-headline">Service Visit Address (Profile)</span>
+                <a href="{{ route('profile', ['return_to' => route('service-request')]) }}#addressSection" class="text-xs text-primary font-bold hover:underline flex items-center gap-1">
+                    <span class="material-symbols-outlined text-[15px]">person_pin_circle</span>
+                    <span>Edit in Profile</span>
+                </a>
             </div>
             <div class="font-headline font-bold text-sm text-on-surface" id="modalServiceUserDisplay">-</div>
             <p class="text-xs text-slate-600 leading-relaxed" id="modalServiceAddressDisplay">-</p>
             <div class="text-xs font-mono text-slate-500" id="modalServicePincodeDisplay">-</div>
-        </div>
-
-        <!-- Temporary Override Fields (Toggled) -->
-        <div id="serviceAddressEditSection" class="space-y-3 hidden p-4 rounded-2xl bg-amber-50/50 border border-amber-200">
-            <div class="text-[11px] font-bold text-amber-800 flex items-center gap-1">
-                <span class="material-symbols-outlined text-[16px]">info</span>
-                <span>Address modification applies to this service visit only (won't alter profile address).</span>
-            </div>
-            <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1">Service Address *</label>
-                <textarea id="serviceOverrideAddress" rows="2" class="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"></textarea>
-            </div>
-            <div class="grid grid-cols-2 gap-3">
-                <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1">Locality / Area</label>
-                    <input type="text" id="serviceOverrideLocality" class="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary" />
-                </div>
-                <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1">Chennai Pincode (600xxx) *</label>
-                    <input type="text" id="serviceOverridePincode" class="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary" />
-                </div>
+            <div id="modalServicePinBadge" class="hidden pt-1">
+                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold">
+                    <span class="material-symbols-outlined text-[13px]">location_on</span>
+                    <span>Exact GPS / Map Pin Attached</span>
+                </span>
             </div>
         </div>
 
@@ -460,11 +444,6 @@
         document.getElementById('confirmServiceAddressModal')?.classList.add('hidden');
     }
 
-    function toggleEditServiceAddress() {
-        const sec = document.getElementById('serviceAddressEditSection');
-        if (sec) sec.classList.toggle('hidden');
-    }
-
     async function handleServiceBookingClick() {
         const isAuthed = {{ auth()->check() || session('user_id') ? 'true' : 'false' }};
         if (!isAuthed) {
@@ -510,19 +489,25 @@
                 return;
             }
 
-            // Fill preview modal
+            const profilePincode = String(checkData.user.pincode || '').trim();
+            if (!/^600\d{3}$/.test(profilePincode)) {
+                showSelloraxToast('Doorstep service is strictly available only for Chennai pincodes (600xxx). Please update your Profile pincode.', 'error');
+                return;
+            }
+
+            // Fill preview modal (strictly from profile)
             document.getElementById('modalBookingAppliance').textContent = applianceName;
             document.getElementById('modalBookingPrice').textContent = '₹' + currentEstimatedPrice.toLocaleString('en-IN');
             document.getElementById('modalBookingIssue').textContent = issueDesc;
             document.getElementById('modalBookingSlot').textContent = `${selectedDateLabel} • ${selectedSlotLabel}`;
 
             document.getElementById('modalServiceUserDisplay').textContent = checkData.user.name;
-            document.getElementById('modalServiceAddressDisplay').textContent = checkData.user.address + ', ' + (checkData.user.locality || 'Chennai');
-            document.getElementById('modalServicePincodeDisplay').textContent = (checkData.user.phone ? 'Phone: ' + checkData.user.phone + ' • ' : '') + 'Pincode: ' + (checkData.user.pincode || '600001');
+            const displayAddr = checkData.user.address ? (checkData.user.address + ', ' + (checkData.user.locality || 'Chennai')) : ('Exact Location Pin • ' + (checkData.user.locality || 'Chennai'));
+            document.getElementById('modalServiceAddressDisplay').textContent = displayAddr;
+            document.getElementById('modalServicePincodeDisplay').textContent = (checkData.user.phone ? 'Phone: ' + checkData.user.phone + ' • ' : '') + 'Pincode: ' + profilePincode;
 
-            document.getElementById('serviceOverrideAddress').value = checkData.user.address;
-            document.getElementById('serviceOverrideLocality').value = checkData.user.locality || 'Chennai';
-            document.getElementById('serviceOverridePincode').value = checkData.user.pincode || '600001';
+            const hasPin = Boolean(checkData.user.map_link || (checkData.user.latitude && checkData.user.longitude));
+            document.getElementById('modalServicePinBadge')?.classList.toggle('hidden', !hasPin);
 
             // Show Address Confirmation Modal
             document.getElementById('confirmServiceAddressModal')?.classList.remove('hidden');
@@ -537,18 +522,6 @@
         let issueDesc = (currentAppliance === 'Others' || document.getElementById('issueSelect')?.value === '__OTHERS__')
             ? document.getElementById('customIssueInput')?.value.trim() 
             : currentIssue;
-
-        const overrideAddr = document.getElementById('serviceOverrideAddress')?.value.trim();
-        const overrideLocality = document.getElementById('serviceOverrideLocality')?.value.trim();
-        const overridePincode = document.getElementById('serviceOverridePincode')?.value.trim();
-
-        // Strict Chennai validation check
-        const isChennaiPincode = overridePincode && overridePincode.startsWith('600');
-        const isChennaiLocality = overrideLocality && overrideLocality.toLowerCase().includes('chennai');
-        if (!isChennaiPincode && !isChennaiLocality) {
-            showSelloraxToast('Doorstep service is currently exclusive to Chennai (600xxx).', 'error');
-            return;
-        }
 
         closeConfirmServiceModal();
         showAppleLoader('Booking service visit with expert technician in Chennai...');
@@ -566,10 +539,7 @@
                     appliance: applianceName,
                     issue: issueDesc,
                     slot: `${selectedDateLabel} • ${selectedSlotLabel}`,
-                    estimated_amount: currentEstimatedPrice,
-                    override_address: overrideAddr,
-                    override_locality: overrideLocality,
-                    override_pincode: overridePincode
+                    estimated_amount: currentEstimatedPrice
                 })
             });
 

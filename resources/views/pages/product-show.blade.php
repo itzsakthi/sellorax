@@ -349,10 +349,9 @@
         const userLocality = document.getElementById('schedLocality')?.value.trim() || '';
         const userPincode = document.getElementById('schedPincode')?.value.trim() || '';
 
-        // Strict Chennai validation check
-        const isChennai = userPincode.startsWith('600') || userLocality.toLowerCase().includes('chennai');
-        if (!isChennai) {
-            showSelloraxToast('Doorstep scrap pickup is currently exclusive to Chennai (600xxx).', 'error');
+        // Strict Chennai validation check (600xxx pincode required)
+        if (!/^600\d{3}$/.test(userPincode)) {
+            showSelloraxToast('Doorstep scrap pickup is strictly exclusive to Chennai pincodes (600xxx).', 'error');
             return;
         }
 

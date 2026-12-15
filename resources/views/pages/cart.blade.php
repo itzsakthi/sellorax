@@ -417,10 +417,11 @@
 
             // Populate the confirmation modal
             document.getElementById('modalUserNameDisplay').textContent = data.user.name;
-            document.getElementById('modalAddressDisplay').textContent = data.user.address + ', ' + (data.user.locality || 'Chennai');
+            const cartDisplayAddr = data.user.address ? (data.user.address + ', ' + (data.user.locality || 'Chennai')) : ('Exact Location Pin • ' + (data.user.locality || 'Chennai'));
+            document.getElementById('modalAddressDisplay').textContent = cartDisplayAddr;
             document.getElementById('modalPhonePincodeDisplay').textContent = (data.user.phone ? 'Phone: ' + data.user.phone + ' • ' : '') + 'Pincode: ' + (data.user.pincode || '600001');
 
-            document.getElementById('orderOverrideAddress').value = data.user.address;
+            document.getElementById('orderOverrideAddress').value = data.user.address || 'Exact Location Pin (See Map Link)';
             document.getElementById('orderOverrideLocality').value = data.user.locality || 'Chennai';
             document.getElementById('orderOverridePincode').value = data.user.pincode || '600001';
 
@@ -439,11 +440,9 @@
         const overrideLocality = document.getElementById('orderOverrideLocality')?.value.trim();
         const overridePincode = document.getElementById('orderOverridePincode')?.value.trim();
 
-        // Strict Chennai validation check
-        const isChennaiPincode = overridePincode && overridePincode.startsWith('600');
-        const isChennaiLocality = overrideLocality && overrideLocality.toLowerCase().includes('chennai');
-        if (!isChennaiPincode && !isChennaiLocality) {
-            showSelloraxToast('Doorstep delivery is currently exclusive to Chennai (600xxx).', 'error');
+        // Strict Chennai validation check (600xxx pincode required)
+        if (!/^600\d{3}$/.test(overridePincode || '')) {
+            showSelloraxToast('Doorstep delivery is strictly exclusive to Chennai pincodes (600xxx).', 'error');
             return;
         }
 

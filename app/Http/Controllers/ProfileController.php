@@ -6,6 +6,7 @@ use App\Models\Order;
 use App\Models\ScrapRequest;
 use App\Models\ServiceRequest;
 use App\Models\User;
+use App\Support\LocationHelper;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -71,13 +72,25 @@ class ProfileController extends Controller
             return redirect()->route('home')->with('error', 'Session expired. Please log in again.');
         }
 
-        $request->validate([
+        $mode = $request->input('address_mode', 'manual');
+
+        $rules = [
             'name' => 'required|string|max:191',
             'phone' => 'nullable|string|max:30',
             'city' => 'nullable|string|max:100',
             'locality' => 'nullable|string|max:191',
-            'address' => 'required|string|min:5',
             'pincode' => 'required|string|max:20',
+            'address_mode' => 'nullable|in:manual,gps,gmap_link',
+            'address' => $mode === 'manual' ? 'required|string|min:5' : 'nullable|string|max:1000',
+            'latitude' => $mode === 'gps' ? 'required|numeric|between:-90,90' : 'nullable|numeric|between:-90,90',
+            'longitude' => $mode === 'gps' ? 'required|numeric|between:-180,180' : 'nullable|numeric|between:-180,180',
+            'map_link' => $mode === 'gmap_link' ? 'required|url|max:1000' : 'nullable|url|max:1000',
+        ];
+
+        $request->validate($rules, [
+            'latitude.required' => 'Please tap "Share Live Location (GPS)" to capture your GPS pin before saving.',
+            'longitude.required' => 'Please tap "Share Live Location (GPS)" to capture your GPS pin before saving.',
+            'map_link.required' => 'Please paste your Google Maps link before saving.',
         ]);
 
         $user->name = trim($request->name);
@@ -86,8 +99,35 @@ class ProfileController extends Controller
         }
         $user->city = $request->input('city', 'Chennai');
         $user->locality = $request->input('locality', 'Chennai');
-        $user->address = trim($request->input('address'));
         $user->pincode = trim($request->input('pincode', '600001'));
+
+        if ($mode === 'manual') {
+            $user->address = trim((string) $request->input('address'));
+            $user->latitude = null;
+            $user->longitude = null;
+            $user->map_link = null;
+        } elseif ($mode === 'gps') {
+            $loc = LocationHelper::resolveLocationData(
+                $request->input('latitude'),
+                $request->input('longitude'),
+                null
+            );
+            $user->address = null;
+            $user->latitude = $loc['latitude'];
+            $user->longitude = $loc['longitude'];
+            $user->map_link = $loc['map_link'];
+        } else {
+            $loc = LocationHelper::resolveLocationData(
+                null,
+                null,
+                $request->input('map_link')
+            );
+            $user->address = null;
+            $user->latitude = $loc['latitude'];
+            $user->longitude = $loc['longitude'];
+            $user->map_link = $loc['map_link'];
+        }
+
         $user->last_active_at = now();
         $user->save();
 
@@ -130,7 +170,7 @@ class ProfileController extends Controller
             ]);
         }
 
-        $hasAddress = !empty(trim($user->address ?? ''));
+        $hasAddress = LocationHelper::userHasLocation($user);
 
         return response()->json([
             'authenticated' => true,
@@ -143,6 +183,9 @@ class ProfileController extends Controller
                 'locality' => $user->locality ?? 'Chennai',
                 'address' => $user->address,
                 'pincode' => $user->pincode ?? '600001',
+                'latitude' => $user->latitude,
+                'longitude' => $user->longitude,
+                'map_link' => $user->map_link,
             ]
         ]);
     }

@@ -27,6 +27,17 @@
             </div>
         @endif
 
+        @if(isset($errors) && $errors->any())
+            <div class="mb-6 p-4 rounded-2xl bg-red-500/10 border border-red-500/20 text-red-800 text-sm flex items-start gap-3 backdrop-blur-sm">
+                <span class="material-symbols-outlined text-red-600 mt-0.5">error</span>
+                <ul class="space-y-1 text-xs font-medium">
+                    @foreach($errors->all() as $err)
+                        <li>{{ $err }}</li>
+                    @endforeach
+                </ul>
+            </div>
+        @endif
+
         <!-- Profile Top Banner Card (Apple Glass Design) -->
         <div class="bg-surface-container-lowest rounded-3xl p-6 sm:p-8 border border-slate-200/80 shadow-[0_4px_24px_rgba(0,0,0,0.04)] mb-8">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-6">
@@ -119,7 +130,26 @@
 
             <form action="{{ route('profile.update') }}" method="POST" class="space-y-5" onsubmit="showAppleLoader('Saving profile changes...')">
                 @csrf
+                @php
+                    $savedMapLink = old('map_link', $user->map_link);
+                    $savedLat = old('latitude', $user->latitude);
+                    $savedLng = old('longitude', $user->longitude);
+                    $savedAddr = old('address', $user->address);
+                    $defaultMode = old('address_mode');
+                    if (!$defaultMode) {
+                        if (!empty($savedLat) && !empty($savedLng) && empty(trim((string) $savedAddr))) {
+                            $defaultMode = 'gps';
+                        } elseif (!empty($savedMapLink) && empty(trim((string) $savedAddr))) {
+                            $defaultMode = 'gmap_link';
+                        } else {
+                            $defaultMode = 'manual';
+                        }
+                    }
+                @endphp
                 <input type="hidden" name="return_to" value="{{ request('return_to', session('profile_return_to')) }}">
+                <input type="hidden" id="addressModeInput" name="address_mode" value="{{ $defaultMode }}">
+                <input type="hidden" id="profileLat" name="latitude" value="{{ $savedLat }}">
+                <input type="hidden" id="profileLng" name="longitude" value="{{ $savedLng }}">
                 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
                     <div>
@@ -159,15 +189,86 @@
                     </div>
                 </div>
 
-                <div>
-                    <div class="flex items-center justify-between mb-1.5">
-                        <label class="block text-xs font-bold text-slate-700">Doorstep Delivery & Service Address <span class="text-red-500">*</span></label>
-                        @if(empty($user->address))
-                            <span class="text-[11px] font-bold text-amber-600 bg-amber-50 px-2 py-0.5 rounded">Address Required for Orders</span>
-                        @endif
+                <!-- Industry-Standard Exclusive Location Tabs (Only selected option shown; active tab highlighted) -->
+                <div class="space-y-3.5">
+                    <div class="flex flex-col gap-2">
+                        <label class="block text-xs font-bold text-slate-700">Choose Location Method <span class="text-red-500">*</span></label>
+                        <div class="grid grid-cols-3 p-1.5 rounded-2xl bg-slate-100 border border-slate-200/80 gap-1.5 w-full" role="tablist" aria-label="Location Method">
+                            <button type="button" role="tab" id="modeBtnManual" onclick="selectAddressMode('manual', true)" class="px-2 sm:px-4 py-2.5 rounded-xl text-[11px] sm:text-xs font-headline font-bold transition-all flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-1.5 text-center">
+                                <span class="material-symbols-outlined text-[18px] sm:text-[17px]">edit_note</span>
+                                <span>Type Address</span>
+                            </button>
+                            <button type="button" role="tab" id="modeBtnGps" onclick="selectAddressMode('gps', true)" class="px-2 sm:px-4 py-2.5 rounded-xl text-[11px] sm:text-xs font-headline font-bold transition-all flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-1.5 text-center">
+                                <span class="material-symbols-outlined text-[18px] sm:text-[17px]">my_location</span>
+                                <span>Live GPS</span>
+                            </button>
+                            <button type="button" role="tab" id="modeBtnGmap" onclick="selectAddressMode('gmap_link', true)" class="px-2 sm:px-4 py-2.5 rounded-xl text-[11px] sm:text-xs font-headline font-bold transition-all flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-1.5 text-center">
+                                <span class="material-symbols-outlined text-[18px] sm:text-[17px]">add_location_alt</span>
+                                <span>GMap Link</span>
+                            </button>
+                        </div>
                     </div>
-                    <textarea name="address" rows="3" required placeholder="Door / Flat No, Apartment Name, Street, Landmark" class="w-full px-4 py-2.5 rounded-xl bg-slate-50 border {{ empty($user->address) ? 'border-amber-400 bg-amber-50/20' : 'border-slate-200' }} text-sm font-medium focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all">{{ old('address', $user->address) }}</textarea>
-                    <p class="text-[11px] text-slate-400 mt-1">Our technician and delivery team in Chennai uses this exact address for doorstep operations.</p>
+
+                    <!-- Option 1: Manual Text Address -->
+                    <div id="panelModeManual" class="p-4 sm:p-5 rounded-2xl bg-emerald-50/35 border-2 border-primary/25 transition-all duration-200">
+                        <div class="flex items-center justify-between gap-2 mb-1.5">
+                            <label for="profileAddressInput" class="block text-xs font-bold text-slate-800">Doorstep Delivery &amp; Service Address <span class="text-red-500">*</span></label>
+                            @if(empty($user->address) && empty($user->map_link) && empty($user->latitude))
+                                <span class="text-[10px] sm:text-[11px] font-bold text-amber-700 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-md">Required</span>
+                            @endif
+                        </div>
+                        <textarea id="profileAddressInput" name="address" rows="3" placeholder="Door / Flat No, Apartment Name, Street, Landmark" class="w-full px-4 py-2.5 rounded-xl bg-white border border-slate-200 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all">{{ $savedAddr }}</textarea>
+                        <p class="text-[11px] text-slate-500 mt-1.5">Enter your complete door number, street, and landmark.</p>
+                    </div>
+
+                    <!-- Option 2: Share Live Location (WhatsApp style GPS) -->
+                    <div id="panelModeGps" class="hidden p-4 sm:p-5 rounded-2xl bg-emerald-50/45 border-2 border-primary/25 space-y-3 transition-all duration-200">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <div>
+                                <div class="flex items-center gap-1.5 text-xs font-headline font-bold text-on-surface">
+                                    <span class="material-symbols-outlined text-[18px] text-primary">share_location</span>
+                                    <span>Share Live Location (GPS)</span>
+                                </div>
+                                <p class="text-[11px] text-slate-text-subtle mt-0.5">Captures your exact GPS coordinates &amp; auto-fills city, area, and pincode.</p>
+                            </div>
+                            <button type="button" id="shareLiveLocationBtn" onclick="openLiveLocationConfirm()" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-primary hover:bg-brand-green-deep text-white font-headline font-bold text-xs shadow-sm transition-all active:scale-[0.98] shrink-0">
+                                <span class="material-symbols-outlined text-[18px]">my_location</span>
+                                <span>Share Live Location</span>
+                            </button>
+                        </div>
+
+                        <!-- Live GPS Status Chip -->
+                        <div id="gpsPinStatusBox" class="{{ ($savedLat && $savedLng && $defaultMode === 'gps') ? '' : 'hidden' }} flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl bg-white border border-emerald-200 text-xs">
+                            <div class="flex items-center gap-2 text-emerald-800 font-semibold">
+                                <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                                <span id="gpsPinStatusText">
+                                    @if($savedLat && $savedLng)
+                                        GPS Pin Saved ({{ $savedLat }}, {{ $savedLng }})
+                                    @endif
+                                </span>
+                            </div>
+                            <a id="gpsPreviewAnchor" href="{{ $savedMapLink ?: (($savedLat && $savedLng) ? "https://www.google.com/maps?q={$savedLat},{$savedLng}" : '#') }}" target="_blank" rel="noopener noreferrer" class="text-primary font-bold hover:underline inline-flex items-center gap-1 text-[11px]">
+                                <span>View Pin</span>
+                                <span class="material-symbols-outlined text-[14px]">open_in_new</span>
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- Option 3: Paste Google Maps Link -->
+                    <div id="panelModeGmap" class="hidden p-4 sm:p-5 rounded-2xl bg-emerald-50/35 border-2 border-primary/25 space-y-2 transition-all duration-200">
+                        <label for="profileMapLinkInput" class="block text-xs font-bold text-slate-800">Paste Google Maps Share Link <span class="text-red-500">*</span></label>
+                        <div class="relative">
+                            <span class="material-symbols-outlined text-[18px] text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none">add_location_alt</span>
+                            <input type="url" id="profileMapLinkInput" name="map_link" value="{{ $defaultMode === 'gmap_link' ? $savedMapLink : '' }}" oninput="syncMapLinkPreview()" placeholder="https://maps.app.goo.gl/... or https://www.google.com/maps?q=..." class="w-full pl-10 pr-9 py-2.5 rounded-xl bg-white border border-slate-200 text-xs sm:text-sm font-medium focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all" />
+                            <button type="button" id="clearMapLinkBtn" onclick="clearProfileLocationPin()" class="{{ ($defaultMode === 'gmap_link' && $savedMapLink) ? '' : 'hidden' }} absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-rose-600" title="Clear location link">
+                                <span class="material-symbols-outlined text-[16px]">close</span>
+                            </button>
+                        </div>
+                        @error('map_link')
+                            <p class="text-[11px] text-rose-600 font-semibold mt-1">{{ $message }}</p>
+                        @enderror
+                        <p class="text-[11px] text-slate-500">In Google Maps, tap <strong>Share → Copy Link</strong> and paste it here.</p>
+                    </div>
                 </div>
 
                 <div class="pt-4 flex items-center justify-end gap-3">
@@ -182,15 +283,296 @@
     </div>
 </div>
 
+<!-- WhatsApp-style Live GPS Location Confirmation Popup -->
+<div id="liveLocationConfirmModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4" role="dialog" aria-modal="true" aria-labelledby="liveLocModalTitle">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-100 space-y-4">
+        <div class="flex items-start gap-3.5">
+            <div class="w-12 h-12 rounded-2xl bg-brand-green-surface text-primary flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[26px]">share_location</span>
+            </div>
+            <div>
+                <h3 id="liveLocModalTitle" class="font-headline font-bold text-base text-on-surface">Share Live Location?</h3>
+                <p class="text-xs text-slate-text-subtle mt-1 leading-relaxed">
+                    Your browser will ask permission to access your GPS. We will automatically fill your exact street, area, pincode, and attach your Google Maps pin for doorstep pickup &amp; service.
+                </p>
+            </div>
+        </div>
+        <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200/70 text-[11px] text-emerald-800 flex items-center gap-2">
+            <span class="material-symbols-outlined text-[16px] text-primary shrink-0">verified_user</span>
+            <span>Shared once with your booking — we never track you in the background.</span>
+        </div>
+        <div class="flex items-center justify-end gap-2.5 pt-2 border-t border-slate-100">
+            <button type="button" onclick="closeLiveLocationConfirm()" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-headline font-bold transition-colors">
+                Cancel
+            </button>
+            <button type="button" onclick="confirmAndDetectExactLocation()" class="px-5 py-2.5 rounded-xl bg-primary hover:bg-brand-green-deep text-white text-xs font-headline font-bold shadow-sm transition-all flex items-center gap-1.5">
+                <span class="material-symbols-outlined text-[17px]">my_location</span>
+                <span>Allow &amp; Share Location</span>
+            </button>
+        </div>
+    </div>
+</div>
+
 <script>
+    function selectAddressMode(mode, clearInactive = true) {
+        const modeInput = document.getElementById('addressModeInput');
+        if (modeInput) modeInput.value = mode;
+
+        const btnMap = {
+            manual: document.getElementById('modeBtnManual'),
+            gps: document.getElementById('modeBtnGps'),
+            gmap_link: document.getElementById('modeBtnGmap'),
+        };
+        const panelMap = {
+            manual: document.getElementById('panelModeManual'),
+            gps: document.getElementById('panelModeGps'),
+            gmap_link: document.getElementById('panelModeGmap'),
+        };
+
+        const addrInput = document.getElementById('profileAddressInput');
+        const latInput = document.getElementById('profileLat');
+        const lngInput = document.getElementById('profileLng');
+        const mapLinkInput = document.getElementById('profileMapLinkInput');
+        const gpsBox = document.getElementById('gpsPinStatusBox');
+        const clearBtn = document.getElementById('clearMapLinkBtn');
+        const shareBtn = document.getElementById('shareLiveLocationBtn');
+
+        // Clear inactive modes' values so only 1 option is ever stored
+        if (clearInactive) {
+            if (mode !== 'manual' && addrInput) {
+                addrInput.value = '';
+            }
+            if (mode !== 'gps') {
+                if (latInput) latInput.value = '';
+                if (lngInput) lngInput.value = '';
+                if (gpsBox) gpsBox.classList.add('hidden');
+            }
+            if (mode !== 'gmap_link') {
+                if (mapLinkInput) mapLinkInput.value = '';
+                if (clearBtn) clearBtn.classList.add('hidden');
+            }
+        }
+
+        // Highlight selected tab strongly (emerald primary) & show ONLY its panel (hide the other 2)
+        Object.entries(btnMap).forEach(([key, btn]) => {
+            if (!btn) return;
+            const active = key === mode;
+            btn.setAttribute('aria-selected', active ? 'true' : 'false');
+            btn.classList.toggle('bg-primary', active);
+            btn.classList.toggle('text-white', active);
+            btn.classList.toggle('shadow-md', active);
+            btn.classList.toggle('text-slate-600', !active);
+            btn.classList.toggle('hover:text-slate-900', !active);
+            btn.classList.toggle('hover:bg-white/60', !active);
+        });
+
+        Object.entries(panelMap).forEach(([key, panel]) => {
+            if (!panel) return;
+            const active = key === mode;
+            panel.classList.toggle('hidden', !active);
+        });
+
+        if (addrInput) {
+            addrInput.disabled = mode !== 'manual';
+            addrInput.required = mode === 'manual';
+        }
+        if (shareBtn) {
+            shareBtn.disabled = mode !== 'gps';
+        }
+        if (mapLinkInput) {
+            mapLinkInput.disabled = mode !== 'gmap_link';
+            mapLinkInput.required = mode === 'gmap_link';
+        }
+    }
+
+    function openLiveLocationConfirm() {
+        const modal = document.getElementById('liveLocationConfirmModal');
+        if (modal) {
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+    }
+
+    function closeLiveLocationConfirm() {
+        const modal = document.getElementById('liveLocationConfirmModal');
+        if (modal) {
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+    }
+
+    function syncMapLinkPreview() {
+        const input = document.getElementById('profileMapLinkInput');
+        const clearBtn = document.getElementById('clearMapLinkBtn');
+        const preview = document.getElementById('gpsPreviewAnchor');
+        const statusBox = document.getElementById('gpsPinStatusBox');
+        const statusText = document.getElementById('gpsPinStatusText');
+        const val = input?.value.trim() || '';
+
+        if (clearBtn) clearBtn.classList.toggle('hidden', val === '');
+
+        if (val && /^https?:\/\//i.test(val)) {
+            if (preview) preview.href = val;
+            if (statusBox) statusBox.classList.remove('hidden');
+            const lat = document.getElementById('profileLat')?.value;
+            const lng = document.getElementById('profileLng')?.value;
+            if (statusText && (!lat || !lng)) {
+                statusText.textContent = 'Google Maps link attached';
+            }
+        }
+    }
+
+    function clearProfileLocationPin() {
+        const input = document.getElementById('profileMapLinkInput');
+        const latInput = document.getElementById('profileLat');
+        const lngInput = document.getElementById('profileLng');
+        const statusBox = document.getElementById('gpsPinStatusBox');
+        const clearBtn = document.getElementById('clearMapLinkBtn');
+
+        if (input) input.value = '';
+        if (latInput) latInput.value = '';
+        if (lngInput) lngInput.value = '';
+        if (statusBox) statusBox.classList.add('hidden');
+        if (clearBtn) clearBtn.classList.add('hidden');
+    }
+
+    async function applyDetectedPosition(position) {
+        const lat = Number(position.coords.latitude.toFixed(7));
+        const lng = Number(position.coords.longitude.toFixed(7));
+        const accuracy = position.coords.accuracy ? Math.round(position.coords.accuracy) : null;
+        const isCoarse = accuracy !== null && accuracy > 200;
+        const gmapUrl = `https://www.google.com/maps?q=${lat},${lng}`;
+
+        document.getElementById('profileLat').value = String(lat);
+        document.getElementById('profileLng').value = String(lng);
+        document.getElementById('profileMapLinkInput').value = gmapUrl;
+        document.getElementById('clearMapLinkBtn')?.classList.remove('hidden');
+
+        const statusBox = document.getElementById('gpsPinStatusBox');
+        const statusText = document.getElementById('gpsPinStatusText');
+        const preview = document.getElementById('gpsPreviewAnchor');
+        if (statusBox) {
+            statusBox.classList.remove('hidden', 'border-emerald-200', 'border-amber-300', 'bg-amber-50/60', 'bg-white');
+            statusBox.classList.add(isCoarse ? 'border-amber-300' : 'border-emerald-200', isCoarse ? 'bg-amber-50/60' : 'bg-white');
+        }
+        if (statusText) {
+            statusText.className = isCoarse ? 'text-amber-800 font-semibold' : 'text-emerald-800 font-semibold';
+            statusText.textContent = isCoarse
+                ? `Coarse Network Location (±${accuracy.toLocaleString()}m — no device GPS; paste Google Maps link for exact street)`
+                : `Exact GPS Pin Captured (${lat}, ${lng}${accuracy ? ', ±' + accuracy + 'm' : ''})`;
+        }
+        if (preview) preview.href = gmapUrl;
+
+        // Reverse geocode exact street, area/locality, city & pincode
+        try {
+            const res = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}&addressdetails=1&zoom=18`);
+            const data = await res.json();
+            const addr = data.address || {};
+
+            const streetPart = [addr.house_number, addr.road || addr.pedestrian || addr.residential].filter(Boolean).join(', ');
+            const areaPart = addr.neighbourhood || addr.suburb || addr.quarter || addr.city_district || '';
+            const cityPart = (addr.city || addr.town || addr.state_district || 'Chennai').replace(/\s+district$/i, '').trim();
+            const pincodePart = addr.postcode || '';
+
+            const fullStreet = [streetPart, areaPart, addr.suburb && addr.suburb !== areaPart ? addr.suburb : null]
+                .filter(Boolean)
+                .join(', ');
+
+            const cityInput = document.querySelector('input[name="city"]');
+            const localityInput = document.querySelector('input[name="locality"]');
+            const pincodeInput = document.querySelector('input[name="pincode"]');
+            const addrTextarea = document.getElementById('profileAddressInput');
+
+            if (!isCoarse) {
+                if (cityInput && cityPart) cityInput.value = cityPart;
+                if (localityInput && areaPart) localityInput.value = areaPart;
+                if (pincodeInput && pincodePart) pincodeInput.value = pincodePart;
+                showSelloraxToast(`Exact GPS pin captured (±${accuracy ?? '?'}m)! Click "Save Address & Changes".`, 'success');
+            } else {
+                showSelloraxToast(`Device returned a coarse network estimate (±${accuracy}m). On desktop/Wi-Fi, switch to "GMap Link" or "Type Address" for exact accuracy.`, 'error');
+            }
+        } catch (err) {
+            showSelloraxToast('GPS pin captured! Click "Save Address & Changes" to save.', 'success');
+        }
+    }
+
+    async function confirmAndDetectExactLocation() {
+        closeLiveLocationConfirm();
+
+        if (!navigator.geolocation) {
+            showSelloraxToast('GPS location is not supported by your browser.', 'error');
+            return;
+        }
+
+        const btn = document.getElementById('shareLiveLocationBtn');
+        const originalHtml = btn ? btn.innerHTML : '';
+        if (btn) {
+            btn.disabled = true;
+            btn.classList.add('opacity-75', 'cursor-not-allowed');
+            btn.innerHTML = '<span class="material-symbols-outlined text-[18px] animate-spin">refresh</span><span>Locking Exact GPS...</span>';
+        }
+
+        const restoreBtn = () => {
+            if (btn) {
+                btn.disabled = false;
+                btn.classList.remove('opacity-75', 'cursor-not-allowed');
+                btn.innerHTML = originalHtml;
+            }
+        };
+
+        let bestPosition = null;
+        let finished = false;
+        let watchId = null;
+
+        const finishWithBest = async () => {
+            if (finished) return;
+            finished = true;
+            if (watchId !== null) {
+                navigator.geolocation.clearWatch(watchId);
+            }
+            if (bestPosition) {
+                await applyDetectedPosition(bestPosition);
+            } else {
+                showSelloraxToast('Could not lock GPS location. Please type your address or paste a Google Maps link.', 'error');
+            }
+            restoreBtn();
+        };
+
+        // Watch for up to 6.5s to get the highest-accuracy GPS fix instead of accepting the first coarse IP/tower guess
+        const timer = setTimeout(finishWithBest, 6500);
+
+        watchId = navigator.geolocation.watchPosition(
+            (position) => {
+                if (!bestPosition || (position.coords.accuracy || 99999) < (bestPosition.coords.accuracy || 99999)) {
+                    bestPosition = position;
+                }
+                if (position.coords.accuracy && position.coords.accuracy <= 35) {
+                    clearTimeout(timer);
+                    finishWithBest();
+                }
+            },
+            (error) => {
+                if (!bestPosition) {
+                    clearTimeout(timer);
+                    finished = true;
+                    if (watchId !== null) navigator.geolocation.clearWatch(watchId);
+                    restoreBtn();
+                    showSelloraxToast('Location permission denied or unavailable. Please type your address or paste a Google Maps link.', 'error');
+                }
+            },
+            { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
+        );
+    }
+
     document.addEventListener('DOMContentLoaded', function() {
+        const initialMode = document.getElementById('addressModeInput')?.value || 'manual';
+        selectAddressMode(initialMode, false);
+
         const urlParams = new URLSearchParams(window.location.search);
         if (urlParams.get('return_to') || window.location.hash === '#addressSection') {
             const addrEl = document.getElementById('addressSection');
             if (addrEl) {
                 addrEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                const addrInput = addrEl.querySelector('textarea[name="address"]');
-                if (addrInput) addrInput.focus();
             }
         }
     });
