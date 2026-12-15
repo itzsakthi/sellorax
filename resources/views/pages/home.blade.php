@@ -32,11 +32,55 @@
         transform: translateZ(18px);
         transform-style: preserve-3d;
     }
+
+    /* Subtle Ambient Dot Pattern & Section Depth */
+    .bg-eco-dots {
+        background-image: radial-gradient(rgba(0, 106, 52, 0.11) 1.25px, transparent 1.25px);
+        background-size: 22px 22px;
+    }
+
+    /* Smooth Card Hover Halo & Lift */
+    .card-hover-glow {
+        position: relative;
+        transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.32s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.32s ease;
+    }
+    .card-hover-glow:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 20px 38px -12px rgba(0, 106, 52, 0.14), 0 8px 16px -6px rgba(15, 23, 42, 0.06);
+        border-color: rgba(0, 106, 52, 0.32);
+    }
+
+    /* Gentle Floating Animation for Hero Accents */
+    @keyframes gentleFloat {
+        0%, 100% { transform: translateY(0px); }
+        50% { transform: translateY(-7px); }
+    }
+    .animate-float-slow {
+        animation: gentleFloat 4.5s ease-in-out infinite;
+    }
+
+    /* Scroll-Reveal Entrance */
+    .reveal-card {
+        opacity: 0;
+        transform: translateY(18px);
+        transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1), transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .reveal-card.is-visible {
+        opacity: 1;
+        transform: translateY(0);
+    }
+
     @media (prefers-reduced-motion: reduce) {
         .tilt-3d,
-        .tilt-3d-pop {
+        .tilt-3d-pop,
+        .card-hover-glow,
+        .reveal-card {
             transform: none !important;
             transition: none !important;
+            opacity: 1 !important;
+        }
+        .animate-float-slow {
+            animation: none !important;
         }
         .tilt-3d::after {
             display: none !important;
@@ -128,7 +172,7 @@
 </div>
 
 <!-- Hero Section -->
-<section class="w-full bg-gradient-to-br from-slate-100 via-emerald-50/40 to-slate-100 border-b border-slate-200/80 py-8 sm:py-12 lg:py-16 overflow-hidden">
+<section class="w-full bg-gradient-to-br from-emerald-50/80 via-teal-50/35 to-slate-100 border-b border-slate-200/80 py-8 sm:py-12 lg:py-16 overflow-hidden">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="bg-white rounded-3xl shadow-xl shadow-slate-900/[0.05] border border-slate-200/80 p-6 sm:p-10 lg:p-14 relative overflow-hidden flex flex-col lg:flex-row items-center justify-between gap-10">
             <!-- Left Hero Content -->
@@ -222,7 +266,7 @@
                     </div>
 
                     <!-- Floated Badge: Payment Received (Desktop / Tablet alone to prevent mobile horizontal bleed) -->
-                    <div class="hidden sm:flex absolute -top-4 -right-4 sm:-right-8 bg-white rounded-2xl shadow-xl p-3.5 items-center gap-3 z-20 border border-slate-100 animate-bounce">
+                    <div class="hidden sm:flex absolute -top-4 -right-4 sm:-right-8 bg-white rounded-2xl shadow-xl p-3.5 items-center gap-3 z-20 border border-emerald-200/80 animate-float-slow">
                         <div class="w-10 h-10 rounded-xl bg-primary flex items-center justify-center text-white flex-shrink-0">
                             <span class="material-symbols-outlined text-[24px]">task_alt</span>
                         </div>
@@ -239,7 +283,7 @@
 </section>
 
 <!-- Sell Large Appliances Grid -->
-<section class="w-full py-12 sm:py-16 bg-slate-100/90 border-b border-slate-200/80" id="appliances-grid">
+<section class="w-full py-12 sm:py-16 bg-gradient-to-b from-emerald-50/55 via-slate-100/75 to-emerald-50/45 border-b border-slate-200/80" id="appliances-grid">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="text-center max-w-2xl mx-auto mb-10 sm:mb-12 space-y-2">
             <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200/80 text-xs font-bold font-headline uppercase tracking-wider text-primary">Doorstep Valuation & Pickup</span>
@@ -273,7 +317,7 @@
                 $maxPrice = (float) ($item->subCategory?->price ?? $item->price ?? 0);
             @endphp
             <div class="tilt-3d bg-white rounded-3xl border border-slate-200/90 shadow-md shadow-slate-900/[0.04] hover:shadow-2xl hover:shadow-emerald-900/10 transition-all duration-300 flex flex-col overflow-hidden group">
-                <div class="relative bg-gradient-to-b from-slate-50 to-slate-100/80 p-4 h-52 flex items-center justify-center overflow-hidden border-b border-slate-100">
+                <div class="relative bg-gradient-to-br from-emerald-50/85 via-teal-50/45 to-slate-100/90 group-hover:from-emerald-100/70 border-b border-emerald-100/80 p-4 h-52 flex items-center justify-center overflow-hidden transition-colors duration-300">
                     <img src="{{ $image }}" alt="{{ $name }}" onload="if(this.naturalWidth<=380||this.naturalHeight<=380) this.classList.add('scale-110')" class="tilt-3d-pop max-h-44 w-auto object-contain transition-transform duration-300 group-hover:scale-105" onerror="this.src='https://placehold.co/400x300?text=Appliance';" />
                     <span class="absolute top-3 left-3 bg-secondary-container/95 backdrop-blur-md text-on-secondary-container text-[11px] font-headline font-bold px-2.5 py-0.5 rounded-full shadow-xs border border-secondary/15">
                         {{ $categoryName }}
@@ -316,7 +360,7 @@
 </section>
 
 <!-- Featured Refurbished Appliances Showcase -->
-<section class="w-full py-14 bg-gradient-to-b from-emerald-50/45 via-slate-50 to-slate-100/80 border-b border-slate-200/80">
+<section class="w-full py-14 bg-gradient-to-b from-slate-100/90 via-white to-emerald-50/45 border-b border-slate-200/80">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
             <div>
@@ -359,7 +403,7 @@
                 $rDiscountPct = ($rOrigPrice > $rPrice && $rOrigPrice > 0) ? (int) round((($rOrigPrice - $price = $rPrice) / $rOrigPrice) * 100) : 0;
             @endphp
             <div class="tilt-3d bg-white rounded-3xl border border-slate-200/90 hover:border-primary/40 shadow-md shadow-slate-900/[0.04] hover:shadow-2xl hover:shadow-emerald-900/10 transition-all duration-300 flex flex-col overflow-hidden group">
-                <a href="{{ route('buy-product.show', ['type' => $rType, 'id' => $rId]) }}" class="relative bg-gradient-to-b from-slate-50 to-slate-100/80 h-56 flex items-center justify-center p-3 overflow-hidden border-b border-slate-100 block">
+                <a href="{{ route('buy-product.show', ['type' => $rType, 'id' => $rId]) }}" class="relative {{ $rIsClearance ? 'bg-gradient-to-br from-amber-50/85 via-orange-50/40 to-slate-100/90 border-b border-amber-100/80' : 'bg-gradient-to-br from-emerald-50/85 via-teal-50/45 to-slate-100/90 border-b border-emerald-100/80' }} h-56 flex items-center justify-center p-3 overflow-hidden block transition-colors duration-300">
                     <span class="absolute top-3 left-3 bg-white/95 backdrop-blur-md {{ $rIsClearance ? 'text-amber-800 border-amber-200' : 'text-primary border-slate-200/80' }} text-[10px] font-bold px-2.5 py-1 rounded-full z-10 border shadow-xs flex items-center gap-1">
                         <span class="material-symbols-outlined text-[13px] {{ $rIsClearance ? 'text-amber-600' : 'text-emerald-600' }}">{{ $rIsClearance ? 'local_offer' : 'verified' }}</span>
                         {{ $rGrade }}
@@ -418,8 +462,39 @@
     </div>
 </section>
 
+<!-- Mid-Page Dark Eco-Banner CTA -->
+<section class="w-full py-8 sm:py-10 bg-slate-100/70 border-b border-slate-200/80">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="reveal-card relative overflow-hidden rounded-3xl bg-gradient-to-r from-[#032617] via-[#064e2e] to-[#04301d] p-5 sm:p-10 border border-emerald-400/25 shadow-xl shadow-emerald-950/15 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
+            <div class="pointer-events-none absolute -right-16 -top-16 w-72 h-72 rounded-full bg-secondary-container/15 blur-3xl"></div>
+            <div class="relative z-10 space-y-2.5 max-w-2xl">
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-400/15 border border-emerald-300/25 text-secondary-container text-[11px] font-headline font-bold uppercase tracking-wider">
+                    <span class="material-symbols-outlined text-[15px]">corporate_fare</span>
+                    Bulk &amp; Corporate E-Waste Desk
+                </span>
+                <h2 class="font-headline text-xl sm:text-3xl font-extrabold text-white tracking-tight">
+                    Have Bulk Office, Commercial, or Corporate E-Waste in Chennai?
+                </h2>
+                <p class="text-xs sm:text-sm text-emerald-100/85 leading-relaxed">
+                    Get priority doorstep pickup, CPCB-compliant Green EPR certificates, and instant NEFT/UPI settlement for bulk ACs, IT assets, and appliances.
+                </p>
+            </div>
+            <div class="relative z-10 flex flex-col sm:flex-row w-full lg:w-auto items-stretch sm:items-center gap-3 shrink-0">
+                <a href="{{ route('contact-us') }}" class="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-2xl bg-secondary-container hover:bg-lime-300 text-on-secondary-fixed font-headline font-bold text-xs sm:text-sm transition-all shadow-md active:scale-95">
+                    <span>Request Bulk Quote</span>
+                    <span class="material-symbols-outlined text-[18px]">arrow_forward</span>
+                </a>
+                <a href="{{ route('sell-scrap') }}" class="inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-2xl bg-white/10 hover:bg-white/20 text-white border border-emerald-300/25 font-headline font-bold text-xs sm:text-sm transition-all backdrop-blur-sm active:scale-95">
+                    <span class="material-symbols-outlined text-[18px] text-secondary-container">calculate</span>
+                    <span>View Scrap Rates</span>
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
 <!-- How sellorax Works -->
-<section class="w-full py-16 bg-slate-100/75 border-b border-slate-200/80" id="how-it-works">
+<section class="w-full py-16 bg-gradient-to-b from-emerald-50/50 via-slate-100/80 to-emerald-50/40 border-b border-slate-200/80" id="how-it-works">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="text-center max-w-xl mx-auto mb-12 space-y-2">
             <span class="text-primary font-headline text-xs font-bold uppercase tracking-wider">Fast & Transparent</span>
@@ -428,8 +503,8 @@
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-3 gap-8 perspective-stage">
-            <div class="tilt-3d bg-white rounded-3xl p-8 border border-slate-200/80 shadow-md shadow-slate-900/[0.04] flex flex-col gap-4">
-                <div class="w-12 h-12 rounded-2xl bg-primary text-white flex items-center justify-center font-headline font-extrabold text-xl shadow-xs">
+            <div class="reveal-card tilt-3d card-hover-glow bg-white rounded-3xl p-8 border border-slate-200/80 shadow-md shadow-slate-900/[0.04] flex flex-col gap-4">
+                <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-primary to-emerald-600 text-white flex items-center justify-center font-headline font-extrabold text-xl shadow-sm">
                     1
                 </div>
                 <h3 class="font-headline font-bold text-lg text-on-surface">Select Appliance & Questions</h3>
@@ -442,8 +517,8 @@
                 </div>
             </div>
 
-            <div class="bg-surface-container-lowest rounded-3xl p-8 border border-slate-100 shadow-sm flex flex-col gap-4">
-                <div class="w-12 h-12 rounded-2xl bg-secondary-container text-on-secondary-fixed flex items-center justify-center font-headline font-extrabold text-xl shadow-xs">
+            <div class="reveal-card tilt-3d card-hover-glow bg-white rounded-3xl p-8 border border-slate-200/80 shadow-md shadow-slate-900/[0.04] flex flex-col gap-4">
+                <div class="w-12 h-12 rounded-2xl bg-secondary-container text-on-secondary-fixed flex items-center justify-center font-headline font-extrabold text-xl shadow-sm">
                     2
                 </div>
                 <h3 class="font-headline font-bold text-lg text-on-surface">Get Instant Fixed Price</h3>
@@ -456,8 +531,8 @@
                 </div>
             </div>
 
-            <div class="bg-surface-container-lowest rounded-3xl p-8 border border-slate-100 shadow-sm flex flex-col gap-4">
-                <div class="w-12 h-12 rounded-2xl bg-primary-container text-white flex items-center justify-center font-headline font-extrabold text-xl shadow-xs">
+            <div class="reveal-card tilt-3d card-hover-glow bg-white rounded-3xl p-8 border border-slate-200/80 shadow-md shadow-slate-900/[0.04] flex flex-col gap-4">
+                <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-primary-container to-emerald-700 text-white flex items-center justify-center font-headline font-extrabold text-xl shadow-sm">
                     3
                 </div>
                 <h3 class="font-headline font-bold text-lg text-on-surface">Doorstep Pickup & Payout</h3>
@@ -472,242 +547,152 @@
         </div>
 
         <!-- Trust Stats Bar -->
-        <div class="mt-12 bg-surface-container-lowest rounded-3xl p-6 md:p-8 border border-slate-100 shadow-sm grid grid-cols-2 md:grid-cols-4 gap-6 text-center">
-            <div>
-                <p class="font-headline text-3xl lg:text-4xl font-extrabold text-primary">4,00,000+</p>
-                <p class="text-xs text-slate-text-subtle font-medium mt-1">Orders Completed</p>
+        <div class="reveal-card mt-12 bg-gradient-to-r from-emerald-950 via-[#064e2e] to-emerald-950 rounded-3xl p-6 md:p-8 border border-emerald-700/40 shadow-xl shadow-emerald-950/15 grid grid-cols-2 md:grid-cols-4 gap-6 text-center">
+            <div class="p-3 rounded-2xl bg-white/[0.06] border border-emerald-400/15 hover:bg-white/[0.1] transition-colors">
+                <p class="font-headline text-2xl sm:text-3xl lg:text-4xl font-extrabold text-secondary-container">4,00,000+</p>
+                <p class="text-xs text-emerald-100/85 font-medium mt-1">Orders Completed</p>
             </div>
-            <div>
-                <p class="font-headline text-3xl lg:text-4xl font-extrabold text-primary">₹35 Cr+</p>
-                <p class="text-xs text-slate-text-subtle font-medium mt-1">Direct Customer Payouts</p>
+            <div class="p-3 rounded-2xl bg-white/[0.06] border border-emerald-400/15 hover:bg-white/[0.1] transition-colors">
+                <p class="font-headline text-2xl sm:text-3xl lg:text-4xl font-extrabold text-secondary-container">₹35 Cr+</p>
+                <p class="text-xs text-emerald-100/85 font-medium mt-1">Direct Customer Payouts</p>
             </div>
-            <div>
-                <p class="font-headline text-3xl lg:text-4xl font-extrabold text-primary">12,500 MT</p>
-                <p class="text-xs text-slate-text-subtle font-medium mt-1">E-Waste Responsibly Recycled</p>
+            <div class="p-3 rounded-2xl bg-white/[0.06] border border-emerald-400/15 hover:bg-white/[0.1] transition-colors">
+                <p class="font-headline text-2xl sm:text-3xl lg:text-4xl font-extrabold text-secondary-container">12,500 MT</p>
+                <p class="text-xs text-emerald-100/85 font-medium mt-1">E-Waste Responsibly Recycled</p>
             </div>
-            <div>
-                <p class="font-headline text-3xl lg:text-4xl font-extrabold text-primary">4.8 / 5</p>
-                <p class="text-xs text-slate-text-subtle font-medium mt-1">Customer Review Rating</p>
+            <div class="p-3 rounded-2xl bg-white/[0.06] border border-emerald-400/15 hover:bg-white/[0.1] transition-colors">
+                <p class="font-headline text-2xl sm:text-3xl lg:text-4xl font-extrabold text-secondary-container">4.8 / 5</p>
+                <p class="text-xs text-emerald-100/85 font-medium mt-1">Customer Review Rating</p>
             </div>
         </div>
     </div>
 </section>
 
 <!-- Our Trusted Partners Running Banner Section -->
-<section class="w-full py-12 bg-surface-container-lowest border-y border-slate-100 overflow-hidden select-none">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-6 text-center space-y-2">
-        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-brand-green-surface text-primary text-xs font-bold uppercase tracking-wider font-headline">
+<section class="w-full py-14 sm:py-16 bg-gradient-to-b from-slate-50 via-emerald-50/40 to-slate-100/80 border-y border-emerald-200/50 overflow-hidden select-none">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-8 text-center space-y-2.5">
+        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-brand-green-surface text-primary text-xs font-bold uppercase tracking-wider font-headline border border-primary/15 shadow-2xs">
             <span class="material-symbols-outlined text-[16px] fill-1">handshake</span>
             <span>Authorized Trade-in & Circular Network</span>
         </div>
-        <h3 class="font-headline text-2xl sm:text-3xl font-extrabold text-on-surface">Our Authorized Brand Partners</h3>
+        <h3 class="font-headline text-2xl sm:text-4xl font-extrabold text-on-surface tracking-tight">Our Authorized Brand Partners</h3>
         <p class="text-xs sm:text-sm text-slate-text-subtle max-w-xl mx-auto">
             Direct reverse-logistics and recycling compliance partnerships with India's leading consumer tech manufacturers.
         </p>
     </div>
 
-    <!-- Running Partners Marquee with subtle Apple glass cards -->
-    <div class="relative w-full overflow-hidden py-3">
-        <!-- Edge Gradient Mask for Apple-like soft fading edges -->
-        <div class="absolute left-0 top-0 bottom-0 w-24 bg-gradient-to-r from-surface-container-lowest to-transparent z-10 pointer-events-none"></div>
-        <div class="absolute right-0 top-0 bottom-0 w-24 bg-gradient-to-l from-surface-container-lowest to-transparent z-10 pointer-events-none"></div>
+    @php
+        $brandPartners = [
+            ['id' => 'samsung', 'name' => 'Samsung', 'badge' => 'Authorized'],
+            ['id' => 'lg', 'name' => 'LG Electronics', 'badge' => 'Recycler'],
+            ['id' => 'daikin', 'name' => 'Daikin', 'badge' => 'Eco-Partner'],
+            ['id' => 'voltas', 'name' => 'Voltas • Tata', 'badge' => 'HVAC Buyback'],
+            ['id' => 'sony', 'name' => 'Sony Bravia', 'badge' => 'AV Recovery'],
+            ['id' => 'whirlpool', 'name' => 'Whirlpool', 'badge' => 'Certified'],
+            ['id' => 'bosch', 'name' => 'Bosch', 'badge' => 'Refurbish'],
+            ['id' => 'panasonic', 'name' => 'Panasonic', 'badge' => 'Verified'],
+            ['id' => 'bluestar', 'name' => 'Blue Star', 'badge' => 'Freon Recovery'],
+            ['id' => 'godrej', 'name' => 'Godrej', 'badge' => 'EPR Compliant'],
+        ];
+    @endphp
 
-        <div class="marquee-track flex items-center gap-6">
-            <!-- Sequence 1 -->
-            <div class="flex items-center gap-6 whitespace-nowrap px-4">
-                <!-- Samsung -->
-                <div class="flex items-center gap-3 px-5 py-3 rounded-2xl bg-surface-container-low/80 border border-slate-200/70 shadow-xs hover:border-primary/40 transition-all hover:bg-white">
-                    <div class="w-8 h-8 rounded-xl bg-[#034ea2]/10 flex items-center justify-center text-[#034ea2] flex-shrink-0">
-                        <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24"><path d="M4 10.5C4 9.67 6.69 9 10 9s6 .67 6 1.5S13.31 12 10 12s-6-.67-6-1.5zm0 3C4 12.67 6.69 12 10 12s6 .67 6 1.5S13.31 15 10 15s-6-.67-6-1.5zm8 4.5c-3.31 0-6-.67-6-1.5V15c1.47.62 3.61 1 6 1s4.53-.38 6-1v1.5c0 .83-2.69 1.5-6 1.5z"/></svg>
-                    </div>
-                    <span class="font-headline font-bold text-sm text-on-surface">Samsung</span>
-                    <span class="text-[10px] uppercase font-bold text-slate-500 bg-white px-2 py-0.5 rounded-full border border-slate-200/60">Authorized</span>
-                </div>
+    <!-- Running Partners Marquee with Light-Green Gradient Background & Large Real Brand Logos -->
+    <div class="relative w-full overflow-hidden py-6 bg-gradient-to-r from-[#f0fdf4] via-[#dcfce7] to-[#bbf7d0]/80 border-y border-emerald-200/70">
+        <!-- Edge Gradient Mask blending into the light green track -->
+        <div class="absolute left-0 top-0 bottom-0 w-10 sm:w-28 bg-gradient-to-r from-[#f0fdf4] via-[#f0fdf4]/85 to-transparent z-10 pointer-events-none"></div>
+        <div class="absolute right-0 top-0 bottom-0 w-10 sm:w-28 bg-gradient-to-l from-[#c8f7d6] via-[#d2fae0]/85 to-transparent z-10 pointer-events-none"></div>
 
-                <!-- LG -->
-                <div class="flex items-center gap-3 px-5 py-3 rounded-2xl bg-surface-container-low/80 border border-slate-200/70 shadow-xs hover:border-primary/40 transition-all hover:bg-white">
-                    <div class="w-8 h-8 rounded-xl bg-[#a50034]/10 flex items-center justify-center text-[#a50034] flex-shrink-0 font-bold text-xs font-headline">
-                        <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="9" cy="9" r="1.5"/><path d="M12 7v5h4" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+        <div class="marquee-track flex items-center gap-4 sm:gap-8">
+            @for($seq = 0; $seq < 2; $seq++)
+            <div class="flex items-center gap-4 sm:gap-8 whitespace-nowrap px-3 sm:px-4" @if($seq === 1) aria-hidden="true" @endif>
+                @foreach($brandPartners as $brand)
+                <div class="min-w-[195px] sm:min-w-[265px] px-5 sm:px-7 py-4 sm:py-5 rounded-3xl bg-white/95 border border-emerald-200/80 shadow-md shadow-emerald-950/[0.05] hover:shadow-xl hover:shadow-emerald-900/15 hover:border-primary/50 hover:-translate-y-1 transition-all duration-300 flex flex-col items-center justify-center gap-2.5 sm:gap-3 group">
+                    <div class="h-12 sm:h-14 w-full flex items-center justify-center px-2">
+                        @if($brand['id'] === 'samsung')
+                            <!-- Samsung Official Oval Wordmark -->
+                            <svg class="h-10 sm:h-12 w-auto" viewBox="0 0 210 66" role="img" aria-label="Samsung">
+                                <ellipse cx="105" cy="33" rx="98" ry="26" transform="rotate(-7 105 33)" fill="#1428A0"/>
+                                <text x="105" y="40" text-anchor="middle" fill="#FFFFFF" font-family="Arial Black, Impact, sans-serif" font-weight="900" font-size="24" letter-spacing="2.5">SAMSUNG</text>
+                            </svg>
+                        @elseif($brand['id'] === 'lg')
+                            <!-- LG Official Circle Face + Wordmark -->
+                            <svg class="h-11 sm:h-12 w-auto" viewBox="0 0 185 60" role="img" aria-label="LG">
+                                <circle cx="30" cy="30" r="24" fill="#A50034"/>
+                                <path d="M30 14 A16 16 0 1 0 46 30 H34" fill="none" stroke="#FFFFFF" stroke-width="3.6" stroke-linecap="round"/>
+                                <path d="M29 20 V34 H36" fill="none" stroke="#FFFFFF" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+                                <circle cx="23" cy="24" r="2.6" fill="#FFFFFF"/>
+                                <text x="68" y="40" fill="#6B6B6B" font-family="Arial, Helvetica, sans-serif" font-weight="900" font-size="32" letter-spacing="1">LG</text>
+                            </svg>
+                        @elseif($brand['id'] === 'daikin')
+                            <!-- Daikin Triangle Mark + Wordmark -->
+                            <svg class="h-10 sm:h-11 w-auto" viewBox="0 0 225 56" role="img" aria-label="Daikin">
+                                <polygon points="10,44 30,10 50,44" fill="#0097E6"/>
+                                <polygon points="21,44 30,27 39,44" fill="#FFFFFF"/>
+                                <text x="62" y="38" fill="#005BAC" font-family="Arial Black, Helvetica, sans-serif" font-weight="900" font-size="28" letter-spacing="1.5">DAIKIN</text>
+                            </svg>
+                        @elseif($brand['id'] === 'voltas')
+                            <!-- Voltas Tata Product Wordmark -->
+                            <svg class="h-11 sm:h-12 w-auto" viewBox="0 0 220 62" role="img" aria-label="Voltas Tata">
+                                <text x="110" y="33" text-anchor="middle" fill="#005BAA" font-family="Arial Black, Impact, sans-serif" font-weight="900" font-size="31" letter-spacing="2">VOLTAS</text>
+                                <rect x="38" y="40" width="144" height="16" rx="8" fill="#EBF4FF"/>
+                                <text x="110" y="51.5" text-anchor="middle" fill="#005BAA" font-family="Arial, sans-serif" font-weight="700" font-size="9.5" letter-spacing="1.4">A TATA PRODUCT</text>
+                            </svg>
+                        @elseif($brand['id'] === 'sony')
+                            <!-- Sony Classic Serif Wordmark -->
+                            <svg class="h-10 sm:h-11 w-auto" viewBox="0 0 190 54" role="img" aria-label="Sony">
+                                <text x="95" y="37" text-anchor="middle" fill="#111827" font-family="Georgia, Times New Roman, serif" font-weight="900" font-size="36" letter-spacing="4">SONY</text>
+                            </svg>
+                        @elseif($brand['id'] === 'whirlpool')
+                            <!-- Whirlpool Golden Swirl Ring + Wordmark -->
+                            <svg class="h-11 sm:h-12 w-auto" viewBox="0 0 235 60" role="img" aria-label="Whirlpool">
+                                <circle cx="32" cy="30" r="21" fill="none" stroke="#EEB111" stroke-width="5"/>
+                                <path d="M15 26 C26 16, 40 20, 49 32" fill="none" stroke="#0033A0" stroke-width="3.5" stroke-linecap="round"/>
+                                <text x="64" y="39" fill="#0033A0" font-family="Arial, Helvetica, sans-serif" font-weight="800" font-size="27">Whirlpool</text>
+                            </svg>
+                        @elseif($brand['id'] === 'bosch')
+                            <!-- Bosch Armature Ring + Red Wordmark -->
+                            <svg class="h-11 sm:h-12 w-auto" viewBox="0 0 215 60" role="img" aria-label="Bosch">
+                                <circle cx="30" cy="30" r="21" fill="none" stroke="#64748B" stroke-width="3.5"/>
+                                <rect x="20" y="21" width="20" height="18" rx="3" fill="none" stroke="#64748B" stroke-width="2.5"/>
+                                <line x1="20" y1="30" x2="40" y2="30" stroke="#64748B" stroke-width="2.5"/>
+                                <text x="64" y="40" fill="#E20015" font-family="Arial Black, Helvetica, sans-serif" font-weight="900" font-size="30" letter-spacing="1.5">BOSCH</text>
+                            </svg>
+                        @elseif($brand['id'] === 'panasonic')
+                            <!-- Panasonic Bold Blue Wordmark -->
+                            <svg class="h-10 sm:h-11 w-auto" viewBox="0 0 235 54" role="img" aria-label="Panasonic">
+                                <text x="117" y="36" text-anchor="middle" fill="#004098" font-family="Arial Black, Helvetica, sans-serif" font-weight="900" font-size="30" letter-spacing="0.5">Panasonic</text>
+                            </svg>
+                        @elseif($brand['id'] === 'bluestar')
+                            <!-- Blue Star Emblem + Wordmark -->
+                            <svg class="h-11 sm:h-12 w-auto" viewBox="0 0 235 60" role="img" aria-label="Blue Star">
+                                <polygon points="30,8 36,22 51,22 39,31 44,46 30,37 16,46 21,31 9,22 24,22" fill="#00529B"/>
+                                <text x="62" y="39" fill="#00529B" font-family="Arial Black, Helvetica, sans-serif" font-weight="900" font-size="25" letter-spacing="1">BLUE STAR</text>
+                            </svg>
+                        @elseif($brand['id'] === 'godrej')
+                            <!-- Godrej Stylized Wordmark -->
+                            <svg class="h-11 sm:h-12 w-auto" viewBox="0 0 195 60" role="img" aria-label="Godrej">
+                                <text x="97" y="41" text-anchor="middle" fill="#7A1C79" font-family="Georgia, Times New Roman, serif" font-style="italic" font-weight="900" font-size="38">Godrej</text>
+                            </svg>
+                        @endif
                     </div>
-                    <span class="font-headline font-bold text-sm text-on-surface">LG Electronics</span>
-                    <span class="text-[10px] uppercase font-bold text-slate-500 bg-white px-2 py-0.5 rounded-full border border-slate-200/60">Recycler</span>
-                </div>
-
-                <!-- Daikin -->
-                <div class="flex items-center gap-3 px-5 py-3 rounded-2xl bg-surface-container-low/80 border border-slate-200/70 shadow-xs hover:border-primary/40 transition-all hover:bg-white">
-                    <div class="w-8 h-8 rounded-xl bg-[#0097e6]/10 flex items-center justify-center text-[#0097e6] flex-shrink-0 font-bold text-xs">
-                        <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24"><path d="M3 5l9 14 9-14H3zm3.5 2.5h11L12 16.2 6.5 7.5z"/></svg>
+                    <div class="flex items-center gap-2 pt-2 border-t border-slate-100 w-full justify-center">
+                        <span class="font-headline font-bold text-xs text-slate-700">{{ $brand['name'] }}</span>
+                        <span class="text-[10px] uppercase font-bold text-primary bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200/70">{{ $brand['badge'] }}</span>
                     </div>
-                    <span class="font-headline font-bold text-sm text-on-surface">Daikin Airconditioning</span>
-                    <span class="text-[10px] uppercase font-bold text-slate-500 bg-white px-2 py-0.5 rounded-full border border-slate-200/60">Eco-Partner</span>
                 </div>
-
-                <!-- Voltas -->
-                <div class="flex items-center gap-3 px-5 py-3 rounded-2xl bg-surface-container-low/80 border border-slate-200/70 shadow-xs hover:border-primary/40 transition-all hover:bg-white">
-                    <div class="w-8 h-8 rounded-xl bg-[#008080]/10 flex items-center justify-center text-[#008080] flex-shrink-0 font-bold text-xs">
-                        <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24"><path d="M4 4h4l4 12 4-12h4l-6 16H10L4 4z"/></svg>
-                    </div>
-                    <span class="font-headline font-bold text-sm text-on-surface">Voltas • Tata</span>
-                    <span class="text-[10px] uppercase font-bold text-slate-500 bg-white px-2 py-0.5 rounded-full border border-slate-200/60">HVAC Buyback</span>
-                </div>
-
-                <!-- Sony -->
-                <div class="flex items-center gap-3 px-5 py-3 rounded-2xl bg-surface-container-low/80 border border-slate-200/70 shadow-xs hover:border-primary/40 transition-all hover:bg-white">
-                    <div class="w-8 h-8 rounded-xl bg-slate-900/10 flex items-center justify-center text-slate-900 flex-shrink-0 font-bold text-xs">
-                        <span class="font-mono font-black text-xs tracking-tighter">SONY</span>
-                    </div>
-                    <span class="font-headline font-bold text-sm text-on-surface">Sony Bravia</span>
-                    <span class="text-[10px] uppercase font-bold text-slate-500 bg-white px-2 py-0.5 rounded-full border border-slate-200/60">AV Recovery</span>
-                </div>
-
-                <!-- Whirlpool -->
-                <div class="flex items-center gap-3 px-5 py-3 rounded-2xl bg-surface-container-low/80 border border-slate-200/70 shadow-xs hover:border-primary/40 transition-all hover:bg-white">
-                    <div class="w-8 h-8 rounded-xl bg-[#ed7d31]/10 flex items-center justify-center text-[#ed7d31] flex-shrink-0 font-bold text-xs">
-                        <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z"/></svg>
-                    </div>
-                    <span class="font-headline font-bold text-sm text-on-surface">Whirlpool</span>
-                    <span class="text-[10px] uppercase font-bold text-slate-500 bg-white px-2 py-0.5 rounded-full border border-slate-200/60">Certified</span>
-                </div>
-
-                <!-- Bosch -->
-                <div class="flex items-center gap-3 px-5 py-3 rounded-2xl bg-surface-container-low/80 border border-slate-200/70 shadow-xs hover:border-primary/40 transition-all hover:bg-white">
-                    <div class="w-8 h-8 rounded-xl bg-[#e20015]/10 flex items-center justify-center text-[#e20015] flex-shrink-0 font-bold text-xs">
-                        <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3"/></svg>
-                    </div>
-                    <span class="font-headline font-bold text-sm text-on-surface">Bosch</span>
-                    <span class="text-[10px] uppercase font-bold text-slate-500 bg-white px-2 py-0.5 rounded-full border border-slate-200/60">Refurbish</span>
-                </div>
-
-                <!-- Panasonic -->
-                <div class="flex items-center gap-3 px-5 py-3 rounded-2xl bg-surface-container-low/80 border border-slate-200/70 shadow-xs hover:border-primary/40 transition-all hover:bg-white">
-                    <div class="w-8 h-8 rounded-xl bg-[#004098]/10 flex items-center justify-center text-[#004098] flex-shrink-0 font-bold text-xs">
-                        <span class="font-headline font-black text-[10px]">PAN</span>
-                    </div>
-                    <span class="font-headline font-bold text-sm text-on-surface">Panasonic</span>
-                    <span class="text-[10px] uppercase font-bold text-slate-500 bg-white px-2 py-0.5 rounded-full border border-slate-200/60">Verified</span>
-                </div>
-
-                <!-- Blue Star -->
-                <div class="flex items-center gap-3 px-5 py-3 rounded-2xl bg-surface-container-low/80 border border-slate-200/70 shadow-xs hover:border-primary/40 transition-all hover:bg-white">
-                    <div class="w-8 h-8 rounded-xl bg-[#00529b]/10 flex items-center justify-center text-[#00529b] flex-shrink-0">
-                        <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
-                    </div>
-                    <span class="font-headline font-bold text-sm text-on-surface">Blue Star</span>
-                    <span class="text-[10px] uppercase font-bold text-slate-500 bg-white px-2 py-0.5 rounded-full border border-slate-200/60">Freon Recovery</span>
-                </div>
-
-                <!-- Godrej -->
-                <div class="flex items-center gap-3 px-5 py-3 rounded-2xl bg-surface-container-low/80 border border-slate-200/70 shadow-xs hover:border-primary/40 transition-all hover:bg-white">
-                    <div class="w-8 h-8 rounded-xl bg-[#800080]/10 flex items-center justify-center text-[#800080] flex-shrink-0">
-                        <span class="font-serif italic font-bold text-xs">G</span>
-                    </div>
-                    <span class="font-headline font-bold text-sm text-on-surface">Godrej</span>
-                    <span class="text-[10px] uppercase font-bold text-slate-500 bg-white px-2 py-0.5 rounded-full border border-slate-200/60">EPR Compliant</span>
-                </div>
+                @endforeach
             </div>
-
-            <!-- Sequence 2 (Identical Clone for Infinite Seamless Loop) -->
-            <div class="flex items-center gap-6 whitespace-nowrap px-4" aria-hidden="true">
-                <!-- Samsung -->
-                <div class="flex items-center gap-3 px-5 py-3 rounded-2xl bg-surface-container-low/80 border border-slate-200/70 shadow-xs hover:border-primary/40 transition-all hover:bg-white">
-                    <div class="w-8 h-8 rounded-xl bg-[#034ea2]/10 flex items-center justify-center text-[#034ea2] flex-shrink-0">
-                        <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24"><path d="M4 10.5C4 9.67 6.69 9 10 9s6 .67 6 1.5S13.31 12 10 12s-6-.67-6-1.5zm0 3C4 12.67 6.69 12 10 12s6 .67 6 1.5S13.31 15 10 15s-6-.67-6-1.5zm8 4.5c-3.31 0-6-.67-6-1.5V15c1.47.62 3.61 1 6 1s4.53-.38 6-1v1.5c0 .83-2.69 1.5-6 1.5z"/></svg>
-                    </div>
-                    <span class="font-headline font-bold text-sm text-on-surface">Samsung</span>
-                    <span class="text-[10px] uppercase font-bold text-slate-500 bg-white px-2 py-0.5 rounded-full border border-slate-200/60">Authorized</span>
-                </div>
-
-                <!-- LG -->
-                <div class="flex items-center gap-3 px-5 py-3 rounded-2xl bg-surface-container-low/80 border border-slate-200/70 shadow-xs hover:border-primary/40 transition-all hover:bg-white">
-                    <div class="w-8 h-8 rounded-xl bg-[#a50034]/10 flex items-center justify-center text-[#a50034] flex-shrink-0 font-bold text-xs font-headline">
-                        <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="9" cy="9" r="1.5"/><path d="M12 7v5h4" fill="none" stroke="currentColor" stroke-width="2"/></svg>
-                    </div>
-                    <span class="font-headline font-bold text-sm text-on-surface">LG Electronics</span>
-                    <span class="text-[10px] uppercase font-bold text-slate-500 bg-white px-2 py-0.5 rounded-full border border-slate-200/60">Recycler</span>
-                </div>
-
-                <!-- Daikin -->
-                <div class="flex items-center gap-3 px-5 py-3 rounded-2xl bg-surface-container-low/80 border border-slate-200/70 shadow-xs hover:border-primary/40 transition-all hover:bg-white">
-                    <div class="w-8 h-8 rounded-xl bg-[#0097e6]/10 flex items-center justify-center text-[#0097e6] flex-shrink-0 font-bold text-xs">
-                        <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24"><path d="M3 5l9 14 9-14H3zm3.5 2.5h11L12 16.2 6.5 7.5z"/></svg>
-                    </div>
-                    <span class="font-headline font-bold text-sm text-on-surface">Daikin Airconditioning</span>
-                    <span class="text-[10px] uppercase font-bold text-slate-500 bg-white px-2 py-0.5 rounded-full border border-slate-200/60">Eco-Partner</span>
-                </div>
-
-                <!-- Voltas -->
-                <div class="flex items-center gap-3 px-5 py-3 rounded-2xl bg-surface-container-low/80 border border-slate-200/70 shadow-xs hover:border-primary/40 transition-all hover:bg-white">
-                    <div class="w-8 h-8 rounded-xl bg-[#008080]/10 flex items-center justify-center text-[#008080] flex-shrink-0 font-bold text-xs">
-                        <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24"><path d="M4 4h4l4 12 4-12h4l-6 16H10L4 4z"/></svg>
-                    </div>
-                    <span class="font-headline font-bold text-sm text-on-surface">Voltas • Tata</span>
-                    <span class="text-[10px] uppercase font-bold text-slate-500 bg-white px-2 py-0.5 rounded-full border border-slate-200/60">HVAC Buyback</span>
-                </div>
-
-                <!-- Sony -->
-                <div class="flex items-center gap-3 px-5 py-3 rounded-2xl bg-surface-container-low/80 border border-slate-200/70 shadow-xs hover:border-primary/40 transition-all hover:bg-white">
-                    <div class="w-8 h-8 rounded-xl bg-slate-900/10 flex items-center justify-center text-slate-900 flex-shrink-0 font-bold text-xs">
-                        <span class="font-mono font-black text-xs tracking-tighter">SONY</span>
-                    </div>
-                    <span class="font-headline font-bold text-sm text-on-surface">Sony Bravia</span>
-                    <span class="text-[10px] uppercase font-bold text-slate-500 bg-white px-2 py-0.5 rounded-full border border-slate-200/60">AV Recovery</span>
-                </div>
-
-                <!-- Whirlpool -->
-                <div class="flex items-center gap-3 px-5 py-3 rounded-2xl bg-surface-container-low/80 border border-slate-200/70 shadow-xs hover:border-primary/40 transition-all hover:bg-white">
-                    <div class="w-8 h-8 rounded-xl bg-[#ed7d31]/10 flex items-center justify-center text-[#ed7d31] flex-shrink-0 font-bold text-xs">
-                        <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z"/></svg>
-                    </div>
-                    <span class="font-headline font-bold text-sm text-on-surface">Whirlpool</span>
-                    <span class="text-[10px] uppercase font-bold text-slate-500 bg-white px-2 py-0.5 rounded-full border border-slate-200/60">Certified</span>
-                </div>
-
-                <!-- Bosch -->
-                <div class="flex items-center gap-3 px-5 py-3 rounded-2xl bg-surface-container-low/80 border border-slate-200/70 shadow-xs hover:border-primary/40 transition-all hover:bg-white">
-                    <div class="w-8 h-8 rounded-xl bg-[#e20015]/10 flex items-center justify-center text-[#e20015] flex-shrink-0 font-bold text-xs">
-                        <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3"/></svg>
-                    </div>
-                    <span class="font-headline font-bold text-sm text-on-surface">Bosch</span>
-                    <span class="text-[10px] uppercase font-bold text-slate-500 bg-white px-2 py-0.5 rounded-full border border-slate-200/60">Refurbish</span>
-                </div>
-
-                <!-- Panasonic -->
-                <div class="flex items-center gap-3 px-5 py-3 rounded-2xl bg-surface-container-low/80 border border-slate-200/70 shadow-xs hover:border-primary/40 transition-all hover:bg-white">
-                    <div class="w-8 h-8 rounded-xl bg-[#004098]/10 flex items-center justify-center text-[#004098] flex-shrink-0 font-bold text-xs">
-                        <span class="font-headline font-black text-[10px]">PAN</span>
-                    </div>
-                    <span class="font-headline font-bold text-sm text-on-surface">Panasonic</span>
-                    <span class="text-[10px] uppercase font-bold text-slate-500 bg-white px-2 py-0.5 rounded-full border border-slate-200/60">Verified</span>
-                </div>
-
-                <!-- Blue Star -->
-                <div class="flex items-center gap-3 px-5 py-3 rounded-2xl bg-surface-container-low/80 border border-slate-200/70 shadow-xs hover:border-primary/40 transition-all hover:bg-white">
-                    <div class="w-8 h-8 rounded-xl bg-[#00529b]/10 flex items-center justify-center text-[#00529b] flex-shrink-0">
-                        <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
-                    </div>
-                    <span class="font-headline font-bold text-sm text-on-surface">Blue Star</span>
-                    <span class="text-[10px] uppercase font-bold text-slate-500 bg-white px-2 py-0.5 rounded-full border border-slate-200/60">Freon Recovery</span>
-                </div>
-
-                <!-- Godrej -->
-                <div class="flex items-center gap-3 px-5 py-3 rounded-2xl bg-surface-container-low/80 border border-slate-200/70 shadow-xs hover:border-primary/40 transition-all hover:bg-white">
-                    <div class="w-8 h-8 rounded-xl bg-[#800080]/10 flex items-center justify-center text-[#800080] flex-shrink-0">
-                        <span class="font-serif italic font-bold text-xs">G</span>
-                    </div>
-                    <span class="font-headline font-bold text-sm text-on-surface">Godrej</span>
-                    <span class="text-[10px] uppercase font-bold text-slate-500 bg-white px-2 py-0.5 rounded-full border border-slate-200/60">EPR Compliant</span>
-                </div>
-            </div>
+            @endfor
         </div>
     </div>
 </section>
 
 <!-- Sustainability & Eco-Impact Section -->
-<section class="w-full py-16 bg-surface">
+<section class="w-full py-16 bg-gradient-to-br from-emerald-50/75 via-teal-50/35 to-slate-100/90 bg-eco-dots border-b border-emerald-200/50">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="bg-surface-container-low rounded-3xl p-8 lg:p-14 border border-slate-200/60 flex flex-col lg:flex-row items-center justify-between gap-10">
+        <div class="reveal-card bg-white/90 backdrop-blur-md rounded-3xl p-8 lg:p-14 border border-emerald-200/60 shadow-xl shadow-emerald-950/[0.05] flex flex-col lg:flex-row items-center justify-between gap-10">
             <div class="w-full lg:w-1/2 flex flex-col gap-5">
-                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-brand-green-surface text-primary w-fit text-xs font-bold uppercase tracking-wider font-headline">
+                <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-brand-green-surface text-primary w-fit text-xs font-bold uppercase tracking-wider font-headline border border-primary/15">
                     <span class="material-symbols-outlined text-[18px]">recycling</span> Sustainable Circular Economy
                 </div>
                 <h2 class="font-headline text-3xl sm:text-4xl font-extrabold text-on-surface">
@@ -716,29 +701,29 @@
                 <p class="text-xs sm:text-sm text-slate-text-body leading-relaxed">
                     Unlike informal junkyards that dump hazardous refrigerants into urban drains, sellorax processes all retired appliances with state-of-the-art clean recovery protocols.
                 </p>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
-                    <div class="flex items-start gap-3">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-2">
+                    <div class="flex items-start gap-3 p-3.5 rounded-2xl bg-emerald-50/50 border border-emerald-200/50 hover:bg-white hover:shadow-md hover:border-primary/30 transition-all">
                         <span class="material-symbols-outlined text-primary text-[22px] mt-0.5">check_circle</span>
                         <div>
                             <h4 class="text-xs font-bold font-headline text-on-surface">Zero Landfill Policy</h4>
                             <p class="text-[11px] text-slate-text-subtle">98% extraction rate for rare metals, copper & aluminum.</p>
                         </div>
                     </div>
-                    <div class="flex items-start gap-3">
+                    <div class="flex items-start gap-3 p-3.5 rounded-2xl bg-emerald-50/50 border border-emerald-200/50 hover:bg-white hover:shadow-md hover:border-primary/30 transition-all">
                         <span class="material-symbols-outlined text-primary text-[22px] mt-0.5">check_circle</span>
                         <div>
                             <h4 class="text-xs font-bold font-headline text-on-surface">Freon Gas Recovery</h4>
                             <p class="text-[11px] text-slate-text-subtle">Controlled suction of ozone-depleting AC refrigerants.</p>
                         </div>
                     </div>
-                    <div class="flex items-start gap-3">
+                    <div class="flex items-start gap-3 p-3.5 rounded-2xl bg-emerald-50/50 border border-emerald-200/50 hover:bg-white hover:shadow-md hover:border-primary/30 transition-all">
                         <span class="material-symbols-outlined text-primary text-[22px] mt-0.5">check_circle</span>
                         <div>
                             <h4 class="text-xs font-bold font-headline text-on-surface">100% Data Destruction</h4>
                             <p class="text-[11px] text-slate-text-subtle">NIST 800-88 compliant physical degaussing for smart chips.</p>
                         </div>
                     </div>
-                    <div class="flex items-start gap-3">
+                    <div class="flex items-start gap-3 p-3.5 rounded-2xl bg-emerald-50/50 border border-emerald-200/50 hover:bg-white hover:shadow-md hover:border-primary/30 transition-all">
                         <span class="material-symbols-outlined text-primary text-[22px] mt-0.5">check_circle</span>
                         <div>
                             <h4 class="text-xs font-bold font-headline text-on-surface">Green Certificate</h4>
@@ -748,10 +733,10 @@
                 </div>
             </div>
 
-            <div class="w-full lg:w-1/2 flex items-center justify-center">
-                <div class="relative w-full max-w-md h-80 rounded-3xl overflow-hidden shadow-xl bg-surface-container border border-slate-200">
+            <div class="w-full lg:w-1/2 flex items-center justify-center perspective-stage">
+                <div class="tilt-3d relative w-full max-w-md h-80 rounded-3xl overflow-hidden shadow-2xl bg-surface-container border-2 border-emerald-200/70">
                     <img class="w-full h-full object-cover" data-alt="Clean Tech Recycling" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDSeA8iOYD085rA7kZqnSjl8-BdEaaTQolePV9lSWSSlPRbGZBMl-6k7MOsy4jIvjVYRC87IRyoG-ESX7lsbOWwDShlvJ-DNOJkyIKlU4Fd3QbHY0XLrUscyokuZ2d-P0XaSnf4AqKVMqUPtDBFyBxPqmnOedMAPq7D4iZ5mpnS080AVn-l8nhqj2kZt2mj80xTQlpae8SIRo4YRjVrlLLILcSX5Hhhk_iK26vZI4Sj" />
-                    <div class="absolute inset-0 bg-gradient-to-t from-slate-900/80 via-transparent to-transparent flex flex-col justify-end p-6 text-white">
+                    <div class="absolute inset-0 bg-gradient-to-t from-emerald-950/90 via-emerald-950/20 to-transparent flex flex-col justify-end p-6 text-white">
                         <span class="font-headline text-lg font-bold">sellorax Clean Circular Tech</span>
                         <span class="text-xs text-secondary-container">India’s trusted electronic asset recovery network</span>
                     </div>
@@ -762,7 +747,7 @@
 </section>
 
 <!-- Google Customer Reviews Section (Apple Design Bento Grid) -->
-<section class="w-full py-16 bg-gradient-to-b from-surface via-surface-container-low/40 to-surface overflow-hidden">
+<section class="w-full py-16 bg-gradient-to-b from-slate-100/75 via-emerald-50/35 to-slate-100/80 overflow-hidden">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
         <!-- Header & Aggregate Rating Header -->
@@ -808,7 +793,7 @@
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             
             <!-- Review 1 -->
-            <div class="bg-surface-container-lowest/80 backdrop-blur-md rounded-3xl p-6 border border-slate-100 shadow-sm hover:shadow-md transition-all flex flex-col justify-between gap-5 group">
+            <div class="reveal-card card-hover-glow bg-white/90 backdrop-blur-md rounded-3xl p-6 border border-slate-200/80 shadow-sm flex flex-col justify-between gap-5 group">
                 <div class="space-y-3">
                     <div class="flex items-center justify-between">
                         <div class="flex items-center gap-1 text-amber-400 text-sm">
@@ -835,7 +820,7 @@
             </div>
 
             <!-- Review 2 -->
-            <div class="bg-surface-container-lowest/80 backdrop-blur-md rounded-3xl p-6 border border-slate-100 shadow-sm hover:shadow-md transition-all flex flex-col justify-between gap-5 group">
+            <div class="reveal-card card-hover-glow bg-white/90 backdrop-blur-md rounded-3xl p-6 border border-slate-200/80 shadow-sm flex flex-col justify-between gap-5 group">
                 <div class="space-y-3">
                     <div class="flex items-center justify-between">
                         <div class="flex items-center gap-1 text-amber-400 text-sm">
@@ -862,7 +847,7 @@
             </div>
 
             <!-- Review 3 -->
-            <div class="bg-surface-container-lowest/80 backdrop-blur-md rounded-3xl p-6 border border-slate-100 shadow-sm hover:shadow-md transition-all flex flex-col justify-between gap-5 group">
+            <div class="reveal-card card-hover-glow bg-white/90 backdrop-blur-md rounded-3xl p-6 border border-slate-200/80 shadow-sm flex flex-col justify-between gap-5 group">
                 <div class="space-y-3">
                     <div class="flex items-center justify-between">
                         <div class="flex items-center gap-1 text-amber-400 text-sm">
@@ -889,7 +874,7 @@
             </div>
 
             <!-- Review 4 -->
-            <div class="bg-surface-container-lowest/80 backdrop-blur-md rounded-3xl p-6 border border-slate-100 shadow-sm hover:shadow-md transition-all flex flex-col justify-between gap-5 group">
+            <div class="reveal-card card-hover-glow bg-white/90 backdrop-blur-md rounded-3xl p-6 border border-slate-200/80 shadow-sm flex flex-col justify-between gap-5 group">
                 <div class="space-y-3">
                     <div class="flex items-center justify-between">
                         <div class="flex items-center gap-1 text-amber-400 text-sm">
@@ -916,7 +901,7 @@
             </div>
 
             <!-- Review 5 -->
-            <div class="bg-surface-container-lowest/80 backdrop-blur-md rounded-3xl p-6 border border-slate-100 shadow-sm hover:shadow-md transition-all flex flex-col justify-between gap-5 group">
+            <div class="reveal-card card-hover-glow bg-white/90 backdrop-blur-md rounded-3xl p-6 border border-slate-200/80 shadow-sm flex flex-col justify-between gap-5 group">
                 <div class="space-y-3">
                     <div class="flex items-center justify-between">
                         <div class="flex items-center gap-1 text-amber-400 text-sm">
@@ -943,7 +928,7 @@
             </div>
 
             <!-- Review 6 -->
-            <div class="bg-surface-container-lowest/80 backdrop-blur-md rounded-3xl p-6 border border-slate-100 shadow-sm hover:shadow-md transition-all flex flex-col justify-between gap-5 group">
+            <div class="reveal-card card-hover-glow bg-white/90 backdrop-blur-md rounded-3xl p-6 border border-slate-200/80 shadow-sm flex flex-col justify-between gap-5 group">
                 <div class="space-y-3">
                     <div class="flex items-center justify-between">
                         <div class="flex items-center gap-1 text-amber-400 text-sm">
@@ -1108,6 +1093,25 @@
                 card.style.transform = '';
             });
         });
+    })();
+
+    // Smooth Scroll-Reveal for Home Page Cards
+    (function initScrollReveal() {
+        const cards = document.querySelectorAll('.reveal-card');
+        if (!cards.length) return;
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) {
+            cards.forEach(c => c.classList.add('is-visible'));
+            return;
+        }
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('is-visible');
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.12 });
+        cards.forEach(card => observer.observe(card));
     })();
 </script>
 @endpush

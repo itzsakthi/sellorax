@@ -154,6 +154,38 @@
             pointer-events: none;
             animation: lighthouseBeam 4s cubic-bezier(0.4, 0, 0.2, 1) infinite;
         }
+
+        /* Subtle Attention Blink + Shake for Floating WhatsApp Icon */
+        @keyframes whatsappBlinkShake {
+            0%, 76%, 100% {
+                transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
+                box-shadow: 0 10px 25px rgba(37, 211, 102, 0.38);
+            }
+            80% {
+                transform: translate3d(0, -2px, 0) rotate(-8deg) scale(1.06);
+                box-shadow: 0 0 0 6px rgba(37, 211, 102, 0.28), 0 12px 28px rgba(37, 211, 102, 0.55);
+            }
+            84% {
+                transform: translate3d(0, -2px, 0) rotate(8deg) scale(1.06);
+            }
+            88% {
+                transform: translate3d(0, -1px, 0) rotate(-6deg) scale(1.04);
+            }
+            92% {
+                transform: translate3d(0, 0, 0) rotate(5deg) scale(1.02);
+            }
+            96% {
+                transform: translate3d(0, 0, 0) rotate(-2deg) scale(1);
+            }
+        }
+        .whatsapp-attract {
+            animation: whatsappBlinkShake 3.4s ease-in-out infinite;
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .whatsapp-attract {
+                animation: none !important;
+            }
+        }
     </style>
     @stack('styles')
 </head>
@@ -171,7 +203,7 @@
     </div>
 
     <!-- Header -->
-    <header class="sticky top-0 z-40 bg-surface-container-lowest/95 backdrop-blur-md border-b border-slate-100 shadow-[0_1px_8px_rgba(0,0,0,0.03)] transition-all w-full overflow-x-clip">
+    <header id="siteMainHeader" class="sticky top-0 z-40 bg-white/85 backdrop-blur-xl border-b border-emerald-200/60 shadow-[0_4px_20px_rgba(0,106,52,0.06)] transition-all duration-300 w-full overflow-x-clip">
         <div class="max-w-7xl mx-auto h-16 sm:h-20 px-2 sm:px-6 lg:px-8 flex items-center justify-between gap-1 sm:gap-4 w-full">
             
             <!-- Left: Mobile Menu Toggle + Logo + City Selector -->
@@ -391,45 +423,49 @@
         @yield('content')
     </main>
 
-    <!-- Global Footer -->
-    <footer class="w-full bg-gradient-to-b from-slate-100/90 via-emerald-50/35 to-slate-200/70 border-t border-slate-200/80 mt-14">
+    <!-- Global Footer (Modern Eco-Green Responsive UI) -->
+    <footer class="w-full relative overflow-hidden bg-gradient-to-br from-[#032617] via-[#053b23] to-[#021c11] text-emerald-50 border-t border-emerald-500/30 mt-14">
+        <!-- Subtle Ambient Emerald Glows -->
+        <div class="pointer-events-none absolute -top-24 -left-24 w-96 h-96 rounded-full bg-emerald-400/10 blur-3xl"></div>
+        <div class="pointer-events-none absolute -bottom-24 -right-24 w-96 h-96 rounded-full bg-secondary-container/10 blur-3xl"></div>
+
         <!-- 4-Pillar Trust Ribbon -->
-        <div class="bg-gradient-to-r from-emerald-50/90 via-white to-emerald-50/80 py-6 border-b border-emerald-200/60">
-            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-                <div class="flex items-center gap-3">
-                    <div class="w-10 h-10 rounded-xl bg-brand-green-surface flex items-center justify-center flex-shrink-0 text-primary">
+        <div class="relative z-10 bg-gradient-to-r from-[#064e2e]/90 via-[#0a6b3f]/85 to-[#064e2e]/90 py-6 border-b border-emerald-400/20 backdrop-blur-md">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="flex items-center gap-3.5 p-3.5 rounded-2xl bg-white/[0.08] border border-emerald-300/15 hover:bg-white/[0.13] transition-all duration-300">
+                    <div class="w-11 h-11 rounded-xl bg-secondary-container text-on-secondary-fixed flex items-center justify-center flex-shrink-0 shadow-sm">
                         <span class="material-symbols-outlined text-[22px]">local_shipping</span>
                     </div>
                     <div>
-                        <div class="font-headline font-bold text-xs sm:text-sm text-on-surface">Doorstep Pickup</div>
-                        <div class="text-[11px] text-slate-600">Fast evaluation in Chennai</div>
+                        <div class="font-headline font-bold text-xs sm:text-sm text-white">Doorstep Pickup</div>
+                        <div class="text-[11px] text-emerald-100/80">Fast evaluation in Chennai</div>
                     </div>
                 </div>
-                <div class="flex items-center gap-3">
-                    <div class="w-10 h-10 rounded-xl bg-brand-green-surface flex items-center justify-center flex-shrink-0 text-primary">
+                <div class="flex items-center gap-3.5 p-3.5 rounded-2xl bg-white/[0.08] border border-emerald-300/15 hover:bg-white/[0.13] transition-all duration-300">
+                    <div class="w-11 h-11 rounded-xl bg-secondary-container text-on-secondary-fixed flex items-center justify-center flex-shrink-0 shadow-sm">
                         <span class="material-symbols-outlined text-[22px]">payments</span>
                     </div>
                     <div>
-                        <div class="font-headline font-bold text-xs sm:text-sm text-on-surface">Instant Payout</div>
-                        <div class="text-[11px] text-slate-600">On-spot UPI & bank transfer</div>
+                        <div class="font-headline font-bold text-xs sm:text-sm text-white">Instant Payout</div>
+                        <div class="text-[11px] text-emerald-100/80">On-spot UPI & bank transfer</div>
                     </div>
                 </div>
-                <div class="flex items-center gap-3">
-                    <div class="w-10 h-10 rounded-xl bg-brand-green-surface flex items-center justify-center flex-shrink-0 text-primary">
+                <div class="flex items-center gap-3.5 p-3.5 rounded-2xl bg-white/[0.08] border border-emerald-300/15 hover:bg-white/[0.13] transition-all duration-300">
+                    <div class="w-11 h-11 rounded-xl bg-secondary-container text-on-secondary-fixed flex items-center justify-center flex-shrink-0 shadow-sm">
                         <span class="material-symbols-outlined text-[22px]">verified</span>
                     </div>
                     <div>
-                        <div class="font-headline font-bold text-xs sm:text-sm text-on-surface">ISO Certified Recycler</div>
-                        <div class="text-[11px] text-slate-600">100% eco-safe recycling</div>
+                        <div class="font-headline font-bold text-xs sm:text-sm text-white">ISO Certified Recycler</div>
+                        <div class="text-[11px] text-emerald-100/80">100% eco-safe recycling</div>
                     </div>
                 </div>
-                <div class="flex items-center gap-3">
-                    <div class="w-10 h-10 rounded-xl bg-brand-green-surface flex items-center justify-center flex-shrink-0 text-primary">
+                <div class="flex items-center gap-3.5 p-3.5 rounded-2xl bg-white/[0.08] border border-emerald-300/15 hover:bg-white/[0.13] transition-all duration-300">
+                    <div class="w-11 h-11 rounded-xl bg-secondary-container text-on-secondary-fixed flex items-center justify-center flex-shrink-0 shadow-sm">
                         <span class="material-symbols-outlined text-[22px]">sentiment_very_satisfied</span>
                     </div>
                     <div>
-                        <div class="font-headline font-bold text-xs sm:text-sm text-on-surface">4,00,000+ Orders</div>
-                        <div class="text-[11px] text-slate-600">Trusted circular electronics</div>
+                        <div class="font-headline font-bold text-xs sm:text-sm text-white">4,00,000+ Orders</div>
+                        <div class="text-[11px] text-emerald-100/80">Trusted circular electronics</div>
                     </div>
                 </div>
             </div>
@@ -451,37 +487,37 @@
         @endphp
 
         <!-- Main Footer Links Grid -->
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+        <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 lg:gap-10">
                 <!-- Col 1: Logo & Social Icons -->
-                <div class="space-y-3.5">
-                    <a href="{{ route('home') }}" class="inline-flex items-center">
-                        <img src="{{ asset('sellorax_logo.png') }}" onerror="this.onerror=null;this.src='{{ asset('sellorax_logo.jpg') }}';" alt="Sellorax Logo" class="h-9 w-auto max-h-9 object-contain" />
+                <div class="space-y-4">
+                    <a href="{{ route('home') }}" class="inline-flex items-center bg-white/95 px-3.5 py-2 rounded-2xl shadow-md hover:shadow-lg transition-shadow">
+                        <img src="{{ asset('sellorax_logo.png') }}" onerror="this.onerror=null;this.src='{{ asset('sellorax_logo.jpg') }}';" alt="Sellorax Logo" class="h-8 w-auto max-h-8 object-contain" />
                     </a>
-                    <p class="text-xs text-slate-600 leading-relaxed">
-                        Certified electronics trade-in, refurbished store & doorstep repair across Chennai.
+                    <p class="text-xs text-emerald-100/80 leading-relaxed max-w-xs">
+                        Certified electronics trade-in, refurbished store & doorstep repair across Chennai. Building a cleaner, greener circular economy.
                     </p>
 
                     <!-- Social Media Links (Facebook, Instagram, LinkedIn) -->
                     <div class="pt-1">
-                        <span class="text-[10px] font-headline font-bold text-slate-500 uppercase tracking-wider block mb-2">Connect With Us</span>
+                        <span class="text-[10px] font-headline font-bold text-secondary-container uppercase tracking-wider block mb-2.5">Connect With Us</span>
                         <div class="flex items-center gap-2.5">
                             <!-- Facebook -->
-                            <a href="https://facebook.com" target="_blank" rel="noopener noreferrer" aria-label="Follow Sellorax on Facebook" class="group/fb w-9 h-9 rounded-xl bg-white hover:bg-[#1877F2] text-slate-600 hover:text-white border border-slate-200/80 hover:border-[#1877F2] flex items-center justify-center transition-all duration-300 shadow-xs hover:shadow-[0_8px_20px_rgba(24,119,242,0.35)] hover:-translate-y-0.5">
+                            <a href="https://facebook.com" target="_blank" rel="noopener noreferrer" aria-label="Follow Sellorax on Facebook" class="group/fb w-10 h-10 rounded-xl bg-white/10 hover:bg-[#1877F2] text-emerald-100 hover:text-white border border-emerald-300/20 hover:border-[#1877F2] flex items-center justify-center transition-all duration-300 shadow-xs hover:shadow-[0_8px_20px_rgba(24,119,242,0.35)] hover:-translate-y-0.5">
                                 <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24">
                                     <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/>
                                 </svg>
                             </a>
 
                             <!-- Instagram -->
-                            <a href="https://instagram.com" target="_blank" rel="noopener noreferrer" aria-label="Follow Sellorax on Instagram" class="group/insta w-9 h-9 rounded-xl bg-white hover:bg-gradient-to-tr hover:from-[#F58529] hover:via-[#DD2A7B] hover:to-[#8134AF] text-slate-600 hover:text-white border border-slate-200/80 hover:border-transparent flex items-center justify-center transition-all duration-300 shadow-xs hover:shadow-[0_8px_20px_rgba(221,42,123,0.35)] hover:-translate-y-0.5">
+                            <a href="https://instagram.com" target="_blank" rel="noopener noreferrer" aria-label="Follow Sellorax on Instagram" class="group/insta w-10 h-10 rounded-xl bg-white/10 hover:bg-gradient-to-tr hover:from-[#F58529] hover:via-[#DD2A7B] hover:to-[#8134AF] text-emerald-100 hover:text-white border border-emerald-300/20 hover:border-transparent flex items-center justify-center transition-all duration-300 shadow-xs hover:shadow-[0_8px_20px_rgba(221,42,123,0.35)] hover:-translate-y-0.5">
                                 <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24">
                                     <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/>
                                 </svg>
                             </a>
 
                             <!-- LinkedIn -->
-                            <a href="https://linkedin.com" target="_blank" rel="noopener noreferrer" aria-label="Follow Sellorax on LinkedIn" class="group/li w-9 h-9 rounded-xl bg-white hover:bg-[#0A66C2] text-slate-600 hover:text-white border border-slate-200/80 hover:border-[#0A66C2] flex items-center justify-center transition-all duration-300 shadow-xs hover:shadow-[0_8px_20px_rgba(10,102,194,0.35)] hover:-translate-y-0.5">
+                            <a href="https://linkedin.com" target="_blank" rel="noopener noreferrer" aria-label="Follow Sellorax on LinkedIn" class="group/li w-10 h-10 rounded-xl bg-white/10 hover:bg-[#0A66C2] text-emerald-100 hover:text-white border border-emerald-300/20 hover:border-[#0A66C2] flex items-center justify-center transition-all duration-300 shadow-xs hover:shadow-[0_8px_20px_rgba(10,102,194,0.35)] hover:-translate-y-0.5">
                                 <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24">
                                     <path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"/>
                                 </svg>
@@ -491,47 +527,56 @@
                 </div>
 
                 <!-- Col 2: FAQs -->
-                <div class="space-y-2.5">
-                    <h3 class="font-headline font-bold text-sm text-on-surface">FAQs</h3>
-                    <ul class="space-y-1.5 text-xs text-slate-600">
-                        <li><a href="{{ route('faq') }}#valuation" class="hover:text-primary transition-colors">Valuation FAQs</a></li>
-                        <li><a href="{{ route('faq') }}#pickup" class="hover:text-primary transition-colors">Doorstep Pickup in Chennai</a></li>
-                        <li><a href="{{ route('faq') }}#pricing" class="hover:text-primary transition-colors">Price Guarantee & Payouts</a></li>
-                        <li><a href="{{ route('faq') }}#refurbished" class="hover:text-primary transition-colors">Refurbished Quality Audit</a></li>
-                        <li><a href="{{ route('faq') }}#corporate" class="hover:text-primary transition-colors">Bulk & Corporate Pickups</a></li>
+                <div class="space-y-3">
+                    <div>
+                        <h3 class="font-headline font-bold text-sm text-white">FAQs</h3>
+                        <div class="w-6 h-0.5 bg-secondary-container rounded-full mt-1"></div>
+                    </div>
+                    <ul class="space-y-2 text-xs text-emerald-100/80">
+                        <li><a href="{{ route('faq') }}#valuation" class="hover:text-secondary-container hover:translate-x-0.5 inline-block transition-all">Valuation FAQs</a></li>
+                        <li><a href="{{ route('faq') }}#pickup" class="hover:text-secondary-container hover:translate-x-0.5 inline-block transition-all">Doorstep Pickup in Chennai</a></li>
+                        <li><a href="{{ route('faq') }}#pricing" class="hover:text-secondary-container hover:translate-x-0.5 inline-block transition-all">Price Guarantee & Payouts</a></li>
+                        <li><a href="{{ route('faq') }}#refurbished" class="hover:text-secondary-container hover:translate-x-0.5 inline-block transition-all">Refurbished Quality Audit</a></li>
+                        <li><a href="{{ route('faq') }}#corporate" class="hover:text-secondary-container hover:translate-x-0.5 inline-block transition-all">Bulk & Corporate Pickups</a></li>
                     </ul>
                 </div>
 
                 <!-- Col 3: Policies -->
-                <div class="space-y-2.5">
-                    <h3 class="font-headline font-bold text-sm text-on-surface">Policies</h3>
-                    <ul class="space-y-1.5 text-xs text-slate-600">
-                        <li><a href="{{ route('terms') }}" class="hover:text-primary transition-colors">Terms of Service</a></li>
-                        <li><a href="{{ route('privacy') }}" class="hover:text-primary transition-colors">Privacy Policy</a></li>
-                        <li><a href="{{ route('scrap-policy') }}" class="hover:text-primary transition-colors">Scrap Recycling Policy</a></li>
-                        <li><a href="{{ route('refund-policy') }}" class="hover:text-primary transition-colors">Refund & Cancellation</a></li>
-                        <li><a href="{{ route('warranty-policy') }}" class="hover:text-primary transition-colors">Warranty Policy</a></li>
+                <div class="space-y-3">
+                    <div>
+                        <h3 class="font-headline font-bold text-sm text-white">Policies</h3>
+                        <div class="w-6 h-0.5 bg-secondary-container rounded-full mt-1"></div>
+                    </div>
+                    <ul class="space-y-2 text-xs text-emerald-100/80">
+                        <li><a href="{{ route('terms') }}" class="hover:text-secondary-container hover:translate-x-0.5 inline-block transition-all">Terms of Service</a></li>
+                        <li><a href="{{ route('privacy') }}" class="hover:text-secondary-container hover:translate-x-0.5 inline-block transition-all">Privacy Policy</a></li>
+                        <li><a href="{{ route('scrap-policy') }}" class="hover:text-secondary-container hover:translate-x-0.5 inline-block transition-all">Scrap Recycling Policy</a></li>
+                        <li><a href="{{ route('refund-policy') }}" class="hover:text-secondary-container hover:translate-x-0.5 inline-block transition-all">Refund & Cancellation</a></li>
+                        <li><a href="{{ route('warranty-policy') }}" class="hover:text-secondary-container hover:translate-x-0.5 inline-block transition-all">Warranty Policy</a></li>
                     </ul>
                 </div>
 
                 <!-- Col 4: Chennai Hub -->
-                <div class="space-y-2.5">
-                    <h3 class="font-headline font-bold text-sm text-on-surface">Chennai Hub</h3>
-                    <div class="space-y-2 text-xs text-slate-600">
-                        <div class="flex items-start gap-2">
-                            <span class="material-symbols-outlined text-[17px] text-primary flex-shrink-0 mt-0.5">location_on</span>
-                            <span>{{ env('SUPPORT_ADDRESS', 'No. 42, Mount Road, Anna Salai, Little Mount, Guindy, Chennai, Tamil Nadu 600032') }}</span>
+                <div class="space-y-3">
+                    <div>
+                        <h3 class="font-headline font-bold text-sm text-white">Chennai Hub</h3>
+                        <div class="w-6 h-0.5 bg-secondary-container rounded-full mt-1"></div>
+                    </div>
+                    <div class="space-y-2.5 text-xs text-emerald-100/85 bg-white/[0.06] border border-emerald-400/15 rounded-2xl p-4 backdrop-blur-sm">
+                        <div class="flex items-start gap-2.5">
+                            <span class="material-symbols-outlined text-[17px] text-secondary-container flex-shrink-0 mt-0.5">location_on</span>
+                            <span class="leading-relaxed">{{ env('SUPPORT_ADDRESS', 'No. 42, Mount Road, Anna Salai, Little Mount, Guindy, Chennai, Tamil Nadu 600032') }}</span>
                         </div>
-                        <div class="flex items-center gap-2">
-                            <span class="material-symbols-outlined text-[17px] text-primary flex-shrink-0">call</span>
-                            <a href="tel:{{ $waPhone }}" class="font-bold text-on-surface hover:text-primary transition-colors">{{ $displayPhone }}</a>
+                        <div class="flex items-center gap-2.5">
+                            <span class="material-symbols-outlined text-[17px] text-secondary-container flex-shrink-0">call</span>
+                            <a href="tel:{{ $waPhone }}" class="font-bold text-white hover:text-secondary-container transition-colors">{{ $displayPhone }}</a>
                         </div>
-                        <div class="flex items-center gap-2">
-                            <span class="material-symbols-outlined text-[17px] text-primary flex-shrink-0">mail</span>
-                            <a href="mailto:{{ env('SUPPORT_EMAIL', 'admin.sellorax@gmail.com') }}" class="hover:text-primary transition-colors">{{ env('SUPPORT_EMAIL', 'admin.sellorax@gmail.com') }}</a>
+                        <div class="flex items-center gap-2.5">
+                            <span class="material-symbols-outlined text-[17px] text-secondary-container flex-shrink-0">mail</span>
+                            <a href="mailto:{{ env('SUPPORT_EMAIL', 'admin.sellorax@gmail.com') }}" class="hover:text-secondary-container transition-colors break-all">{{ env('SUPPORT_EMAIL', 'admin.sellorax@gmail.com') }}</a>
                         </div>
-                        <div class="flex items-center gap-2">
-                            <span class="material-symbols-outlined text-[17px] text-primary flex-shrink-0">schedule</span>
+                        <div class="flex items-center gap-2.5">
+                            <span class="material-symbols-outlined text-[17px] text-secondary-container flex-shrink-0">schedule</span>
                             <span>{{ env('SUPPORT_HOURS', 'Mon - Sun: 10:00 AM - 7:00 PM') }}</span>
                         </div>
                     </div>
@@ -539,11 +584,11 @@
             </div>
 
             <!-- Bottom Sub-Footer -->
-            <div class="mt-8 pt-5 border-t border-slate-200/80 flex flex-col md:flex-row items-center justify-between gap-3 text-xs text-slate-600 text-center md:text-left">
-                <p>© {{ date('Y') }} Sellorax. All rights reserved.</p>
-                <div class="flex flex-wrap items-center justify-center gap-4">
-                    <span class="flex items-center gap-1"><span class="material-symbols-outlined text-[15px] text-primary">check_circle</span> R2:2013 & ISO 14001</span>
-                    <span class="flex items-center gap-1"><span class="material-symbols-outlined text-[15px] text-primary">shield</span> 100% Data Destruction</span>
+            <div class="mt-10 pt-6 border-t border-emerald-400/20 flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-emerald-100/75 text-center md:text-left">
+                <p>© {{ date('Y') }} Sellorax. All rights reserved. • Eco-Friendly Circular Tech</p>
+                <div class="flex flex-wrap items-center justify-center gap-3">
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-400/10 border border-emerald-400/20 text-emerald-100"><span class="material-symbols-outlined text-[15px] text-secondary-container">check_circle</span> R2:2013 & ISO 14001</span>
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-400/10 border border-emerald-400/20 text-emerald-100"><span class="material-symbols-outlined text-[15px] text-secondary-container">shield</span> 100% Data Destruction</span>
                 </div>
             </div>
         </div>
@@ -685,7 +730,7 @@
                     <img src="{{ asset('sellorax_logo.png') }}" onerror="this.onerror=null;this.src='{{ asset('sellorax_logo.jpg') }}';" alt="Sellorax Official Logo" class="h-8 w-auto max-w-[110px] object-contain" />
                     <div>
                         <h3 id="authModalHeading" class="font-headline font-bold text-sm text-slate-900">Welcome Back</h3>
-                        <p id="authModalSubheading" class="text-[11px] text-emerald-700 font-medium">Sign in with your email & password</p>
+                        <p id="authModalSubheading" class="text-[11px] text-emerald-700 font-medium">Sign in securely with Email OTP</p>
                     </div>
                 </div>
                 <button type="button" onclick="closeLoginModal()" class="w-8 h-8 rounded-full bg-white border border-slate-200 flex items-center justify-center text-slate-500 hover:bg-slate-100 hover:text-slate-900 transition-colors">
@@ -708,48 +753,71 @@
             <!-- Modal Body -->
             <div class="p-6 pt-4 overflow-y-auto space-y-4">
 
-                <!-- LOGIN TAB (Email + Password) -->
-                <form id="authLoginTab" onsubmit="return submitPasswordLogin(event)" class="space-y-4">
-                    <div id="authLoginError" class="hidden p-3 rounded-2xl bg-rose-50 border border-rose-200 text-rose-600 text-xs font-semibold flex items-start gap-2">
-                        <span class="material-symbols-outlined text-[16px] shrink-0 mt-0.5">error</span>
-                        <span class="error-msg"></span>
-                    </div>
+                <!-- LOGIN TAB (Email OTP - Passwordless) -->
+                <div id="authLoginTab" class="space-y-4">
+                    <!-- Login Step 1: Email -->
+                    <form id="authLoginStep1" onsubmit="return sendExistingUserLoginOTP(event)" class="space-y-4">
+                        <div id="authLoginError" class="hidden p-3 rounded-2xl bg-rose-50 border border-rose-200 text-rose-600 text-xs font-semibold flex items-start gap-2">
+                            <span class="material-symbols-outlined text-[16px] shrink-0 mt-0.5">error</span>
+                            <div class="space-y-1 flex-1">
+                                <p class="error-msg"></p>
+                                <button type="button" id="notRegisteredBtn" onclick="switchToRegisterWithEmail()" class="hidden text-primary font-bold underline text-[11px]">Create an account →</button>
+                            </div>
+                        </div>
 
-                    <div>
-                        <label class="block text-xs font-bold text-slate-800 mb-1.5" for="authLoginEmail">Email Address</label>
-                        <div class="flex items-center rounded-xl bg-slate-50 border border-slate-200 overflow-hidden focus-within:ring-2 focus-within:ring-primary/20 focus-within:border-primary focus-within:bg-white transition-all">
-                            <span class="px-3.5 py-2.5 text-slate-400 bg-slate-100/80 border-r border-slate-200 flex items-center">
-                                <span class="material-symbols-outlined text-[18px]">mail</span>
-                            </span>
-                            <input id="authLoginEmail" type="email" required autocomplete="email" placeholder="name@example.com" class="w-full px-3.5 py-2.5 bg-transparent text-sm font-medium text-slate-900 focus:outline-none placeholder:text-slate-400" />
+                        <div>
+                            <label class="block text-xs font-bold text-slate-800 mb-1.5" for="authLoginEmail">Email Address</label>
+                            <div class="flex items-center rounded-xl bg-slate-50 border border-slate-200 overflow-hidden focus-within:ring-2 focus-within:ring-primary/20 focus-within:border-primary focus-within:bg-white transition-all">
+                                <span class="px-3.5 py-2.5 text-slate-400 bg-slate-100/80 border-r border-slate-200 flex items-center">
+                                    <span class="material-symbols-outlined text-[18px]">mail</span>
+                                </span>
+                                <input id="authLoginEmail" type="email" required autocomplete="email" placeholder="name@example.com" class="w-full px-3.5 py-2.5 bg-transparent text-sm font-medium text-slate-900 focus:outline-none placeholder:text-slate-400" />
+                            </div>
+                        </div>
+
+                        <button type="submit" id="loginSendOtpBtn" class="w-full py-3.5 rounded-xl bg-primary hover:bg-brand-green-deep text-white font-headline font-bold text-sm transition-all shadow-md active:scale-[0.98] flex items-center justify-center gap-2">
+                            <span>Send Login OTP</span>
+                            <span class="material-symbols-outlined text-[18px]">arrow_forward</span>
+                        </button>
+
+                        <p class="text-center text-xs text-slate-500 pt-1">
+                            New to Sellorax?
+                            <button type="button" onclick="switchAuthTab('register')" class="text-primary font-bold hover:underline ml-1">Create an account</button>
+                        </p>
+                    </form>
+
+                    <!-- Login Step 2: 4-Digit Email OTP Verification -->
+                    <div id="authLoginStep2" class="space-y-4 hidden">
+                        <div class="p-3.5 rounded-2xl bg-brand-green-surface border border-primary/20 flex items-start gap-2.5">
+                            <span class="material-symbols-outlined text-primary text-[20px] flex-shrink-0 mt-0.5">mark_email_read</span>
+                            <div class="text-xs text-brand-green-deep leading-relaxed">
+                                We've sent a 4-digit login code to <strong id="loginSentEmailDisplay" class="text-on-surface font-bold"></strong>. Enter it below to sign in.
+                            </div>
+                        </div>
+
+                        <div class="space-y-2">
+                            <label class="block text-xs font-bold text-on-surface text-center">Enter 4-Digit Login Code</label>
+                            <div class="flex justify-center gap-2.5">
+                                <input id="loginOtp1" type="text" maxlength="1" inputmode="numeric" autocomplete="one-time-code" class="otp-box w-12 h-12 text-center font-bold text-xl rounded-xl bg-slate-50 border border-slate-200 focus:outline-none focus:ring-2 focus:ring-primary focus:bg-white transition-all" value="" />
+                                <input id="loginOtp2" type="text" maxlength="1" inputmode="numeric" class="otp-box w-12 h-12 text-center font-bold text-xl rounded-xl bg-slate-50 border border-slate-200 focus:outline-none focus:ring-2 focus:ring-primary focus:bg-white transition-all" value="" />
+                                <input id="loginOtp3" type="text" maxlength="1" inputmode="numeric" class="otp-box w-12 h-12 text-center font-bold text-xl rounded-xl bg-slate-50 border border-slate-200 focus:outline-none focus:ring-2 focus:ring-primary focus:bg-white transition-all" value="" />
+                                <input id="loginOtp4" type="text" maxlength="1" inputmode="numeric" class="otp-box w-12 h-12 text-center font-bold text-xl rounded-xl bg-slate-50 border border-slate-200 focus:outline-none focus:ring-2 focus:ring-primary focus:bg-white transition-all" value="" />
+                            </div>
+                            <p id="loginOtpErrorMsg" class="hidden text-center text-[11px] text-rose-600 font-semibold mt-1">Invalid verification code.</p>
+                        </div>
+
+                        <button type="button" onclick="verifyExistingUserLoginOTP()" id="loginVerifyOtpBtn" class="w-full py-3.5 rounded-xl bg-primary text-white font-headline font-bold text-sm hover:bg-brand-green-deep transition-all shadow-md active:scale-[0.98] flex items-center justify-center gap-2">
+                            <span>Verify & Login</span>
+                            <span class="material-symbols-outlined text-[18px]">login</span>
+                        </button>
+                        <div class="flex items-center justify-between text-xs text-slate-500 pt-1">
+                            <button type="button" onclick="resetExistingUserLoginSteps()" class="hover:text-slate-900 hover:underline">Change Email</button>
+                            <button type="button" onclick="sendExistingUserLoginOTP()" class="text-primary font-bold hover:underline">Resend Code</button>
                         </div>
                     </div>
+                </div>
 
-                    <div>
-                        <label class="block text-xs font-bold text-slate-800 mb-1.5" for="authLoginPassword">Password</label>
-                        <div class="flex items-center rounded-xl bg-slate-50 border border-slate-200 overflow-hidden focus-within:ring-2 focus-within:ring-primary/20 focus-within:border-primary focus-within:bg-white transition-all">
-                            <span class="px-3.5 py-2.5 text-slate-400 bg-slate-100/80 border-r border-slate-200 flex items-center">
-                                <span class="material-symbols-outlined text-[18px]">lock</span>
-                            </span>
-                            <input id="authLoginPassword" type="password" required autocomplete="current-password" placeholder="Enter your password" class="w-full px-3.5 py-2.5 bg-transparent text-sm font-medium text-slate-900 focus:outline-none placeholder:text-slate-400" />
-                            <button type="button" onclick="toggleAuthPassword('authLoginPassword', this)" class="px-3 py-2.5 text-slate-400 hover:text-slate-700" aria-label="Show password">
-                                <span class="material-symbols-outlined text-[18px]">visibility</span>
-                            </button>
-                        </div>
-                    </div>
-
-                    <button type="submit" id="passwordLoginBtn" class="w-full py-3.5 rounded-xl bg-primary hover:bg-brand-green-deep text-white font-headline font-bold text-sm transition-all shadow-md active:scale-[0.98] flex items-center justify-center gap-2">
-                        <span>Login to Sellorax</span>
-                        <span class="material-symbols-outlined text-[18px]">login</span>
-                    </button>
-
-                    <p class="text-center text-xs text-slate-500 pt-1">
-                        New to Sellorax?
-                        <button type="button" onclick="switchAuthTab('register')" class="text-primary font-bold hover:underline ml-1">Create an account</button>
-                    </p>
-                </form>
-
-                <!-- REGISTER TAB (Name + Phone + Email + Password + Confirm + Email OTP) -->
+                <!-- REGISTER TAB (Name + Phone + Email + Email OTP, Passwordless) -->
                 <div id="authRegisterTab" class="hidden space-y-4">
                     <!-- Step 1: Registration Details -->
                     <form id="loginStep1" onsubmit="return sendLoginOTP(event)" class="space-y-3.5">
@@ -786,33 +854,6 @@
                                     <span class="material-symbols-outlined text-[18px]">mail</span>
                                 </span>
                                 <input id="loginEmail" type="email" required autocomplete="email" placeholder="name@example.com" class="w-full px-3 py-2 bg-transparent text-sm font-medium text-slate-900 focus:outline-none placeholder:text-slate-400" />
-                            </div>
-                        </div>
-
-                        <div>
-                            <label class="block text-xs font-bold text-slate-800 mb-1" for="loginPassword">Password <span class="text-rose-500">*</span></label>
-                            <div class="flex items-center rounded-xl bg-slate-50 border border-slate-200 overflow-hidden focus-within:ring-2 focus-within:ring-primary/20 focus-within:border-primary focus-within:bg-white transition-all">
-                                <span class="px-3 py-2 text-slate-400 bg-slate-100/80 border-r border-slate-200 flex items-center">
-                                    <span class="material-symbols-outlined text-[18px]">lock</span>
-                                </span>
-                                <input id="loginPassword" type="password" required minlength="8" autocomplete="new-password" placeholder="Min 8 chars, A-Z, a-z, 0-9, symbol" class="w-full px-3 py-2 bg-transparent text-sm font-medium text-slate-900 focus:outline-none placeholder:text-slate-400" />
-                                <button type="button" onclick="toggleAuthPassword('loginPassword', this)" class="px-3 py-2 text-slate-400 hover:text-slate-700" aria-label="Show password">
-                                    <span class="material-symbols-outlined text-[18px]">visibility</span>
-                                </button>
-                            </div>
-                            <p class="text-[10px] text-slate-500 mt-1">Must be 8+ chars with uppercase, lowercase, number, and special character.</p>
-                        </div>
-
-                        <div>
-                            <label class="block text-xs font-bold text-slate-800 mb-1" for="loginPasswordConfirm">Re-enter Password <span class="text-rose-500">*</span></label>
-                            <div class="flex items-center rounded-xl bg-slate-50 border border-slate-200 overflow-hidden focus-within:ring-2 focus-within:ring-primary/20 focus-within:border-primary focus-within:bg-white transition-all">
-                                <span class="px-3 py-2 text-slate-400 bg-slate-100/80 border-r border-slate-200 flex items-center">
-                                    <span class="material-symbols-outlined text-[18px]">lock_reset</span>
-                                </span>
-                                <input id="loginPasswordConfirm" type="password" required minlength="8" autocomplete="new-password" placeholder="Re-enter your password" class="w-full px-3 py-2 bg-transparent text-sm font-medium text-slate-900 focus:outline-none placeholder:text-slate-400" />
-                                <button type="button" onclick="toggleAuthPassword('loginPasswordConfirm', this)" class="px-3 py-2 text-slate-400 hover:text-slate-700" aria-label="Show password">
-                                    <span class="material-symbols-outlined text-[18px]">visibility</span>
-                                </button>
                             </div>
                         </div>
 
@@ -886,18 +927,13 @@
         </button>
     </div>
 
-    <!-- Floating Sticky WhatsApp & Scroll to Top Widgets -->
-    <div class="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-40 flex flex-col items-end gap-2 pointer-events-auto">
-        <!-- Scroll to Top Button -->
-        <button onclick="window.scrollTo({top: 0, behavior: 'smooth'})" aria-label="Scroll back to top" class="w-10 h-10 rounded-full bg-slate-900/80 hover:bg-slate-900 text-white flex items-center justify-center shadow-lg transition-all hover:scale-105 active:scale-95">
-            <span class="material-symbols-outlined text-[20px]">keyboard_arrow_up</span>
-        </button>
-        <!-- Official WhatsApp Floating Action Button (Clean circle on mobile, pill on desktop) -->
-        <a href="https://wa.me/{{ $waPhone }}?text=Hello%20Sellorax%20Support,%20I%20have%20a%20query%20about%20electronics%20in%20Chennai." target="_blank" rel="noopener noreferrer" aria-label="Chat with Sellorax Support on WhatsApp" class="group flex items-center justify-center w-12 h-12 sm:w-auto sm:px-4 sm:py-2.5 rounded-full bg-[#25D366] hover:bg-[#20ba59] text-white shadow-xl hover:shadow-[0_8px_20px_rgba(37,211,102,0.4)] transition-all duration-300 transform hover:-translate-y-0.5 active:scale-95">
-            <svg class="w-6 h-6 fill-current flex-shrink-0" viewBox="0 0 24 24">
+    <!-- Floating Sticky WhatsApp Widget (Icon-Only with Blink & Shake) -->
+    <div class="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-40 pointer-events-auto">
+        <a href="https://wa.me/{{ $waPhone }}?text=Hello%20Sellorax%20Support,%20I%20have%20a%20query%20about%20electronics%20in%20Chennai." target="_blank" rel="noopener noreferrer" aria-label="Chat with Sellorax Support on WhatsApp" class="whatsapp-attract relative group flex items-center justify-center w-13 h-13 sm:w-14 sm:h-14 rounded-full bg-[#25D366] hover:bg-[#20ba59] text-white shadow-xl transition-colors duration-300 active:scale-95">
+            <span class="pointer-events-none absolute inset-0 rounded-full bg-[#25D366]/55 animate-ping"></span>
+            <svg class="relative z-10 w-7 h-7 fill-current flex-shrink-0" viewBox="0 0 24 24">
                 <path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.521.151-.172.2-.296.3-.495.099-.198.05-.372-.025-.521-.075-.148-.669-1.611-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.095 3.2 5.076 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z"/>
             </svg>
-            <span class="hidden sm:inline font-headline font-bold text-xs ml-2">WhatsApp Us</span>
         </a>
     </div>
 
@@ -1241,7 +1277,7 @@
                 btnLogin?.classList.remove('bg-white', 'text-slate-900', 'shadow-xs');
                 btnLogin?.classList.add('text-slate-500');
                 if (heading) heading.textContent = 'Create Account';
-                if (subheading) subheading.textContent = 'Register with email OTP & password';
+                if (subheading) subheading.textContent = 'Quick sign-up with Email OTP';
             } else {
                 regTab?.classList.add('hidden');
                 loginTab?.classList.remove('hidden');
@@ -1250,29 +1286,34 @@
                 btnReg?.classList.remove('bg-white', 'text-slate-900', 'shadow-xs');
                 btnReg?.classList.add('text-slate-500');
                 if (heading) heading.textContent = 'Welcome Back';
-                if (subheading) subheading.textContent = 'Sign in with your email & password';
+                if (subheading) subheading.textContent = 'Sign in securely with Email OTP';
             }
         }
 
         function switchToLoginWithEmail() {
             const regEmail = document.getElementById('loginEmail')?.value.trim() || '';
             switchAuthTab('login');
+            resetExistingUserLoginSteps();
             const loginEmailEl = document.getElementById('authLoginEmail');
             if (loginEmailEl && regEmail) loginEmailEl.value = regEmail;
-            setTimeout(() => document.getElementById('authLoginPassword')?.focus(), 150);
+            setTimeout(() => document.getElementById('authLoginEmail')?.focus(), 150);
         }
 
-        function toggleAuthPassword(inputId, btn) {
-            const input = document.getElementById(inputId);
-            if (!input) return;
-            const icon = btn?.querySelector('.material-symbols-outlined');
-            if (input.type === 'password') {
-                input.type = 'text';
-                if (icon) icon.textContent = 'visibility_off';
-            } else {
-                input.type = 'password';
-                if (icon) icon.textContent = 'visibility';
-            }
+        function switchToRegisterWithEmail() {
+            const loginEmail = document.getElementById('authLoginEmail')?.value.trim() || '';
+            switchAuthTab('register');
+            resetLoginSteps();
+            const regEmailEl = document.getElementById('loginEmail');
+            if (regEmailEl && loginEmail) regEmailEl.value = loginEmail;
+            setTimeout(() => document.getElementById('loginName')?.focus(), 150);
+        }
+
+        function resetExistingUserLoginSteps() {
+            document.getElementById('authLoginStep1')?.classList.remove('hidden');
+            document.getElementById('authLoginStep2')?.classList.add('hidden');
+            document.getElementById('loginOtpErrorMsg')?.classList.add('hidden');
+            document.getElementById('authLoginError')?.classList.add('hidden');
+            document.getElementById('notRegisteredBtn')?.classList.add('hidden');
         }
 
         function resetLoginSteps() {
@@ -1282,33 +1323,93 @@
             document.getElementById('registerErrorBox')?.classList.add('hidden');
         }
 
-        async function submitPasswordLogin(event) {
+        async function sendExistingUserLoginOTP(event) {
             if (event) event.preventDefault();
             const errBox = document.getElementById('authLoginError');
+            const notRegBtn = document.getElementById('notRegisteredBtn');
+            const showLoginErr = (msg, showRegLink = false) => {
+                if (!errBox) return;
+                errBox.querySelector('.error-msg').textContent = msg;
+                if (notRegBtn) notRegBtn.classList.toggle('hidden', !showRegLink);
+                errBox.classList.remove('hidden');
+            };
             errBox?.classList.add('hidden');
 
             const email = document.getElementById('authLoginEmail')?.value.trim() || '';
-            const password = document.getElementById('authLoginPassword')?.value || '';
-
-            if (!email || !password) {
-                if (errBox) {
-                    errBox.querySelector('.error-msg').textContent = 'Please enter both email and password.';
-                    errBox.classList.remove('hidden');
-                }
+            if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+                showLoginErr('Please enter a valid email address.');
                 return false;
             }
 
-            showAppleLoader('Signing in...');
+            const sentDisplay = document.getElementById('loginSentEmailDisplay');
+            if (sentDisplay) sentDisplay.textContent = email;
+
+            showAppleLoader('Sending 4-digit login OTP...');
             try {
                 const token = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
-                const res = await fetch('/api/auth/login', {
+                const res = await fetch('/api/auth/login-send-otp', {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',
                         'Accept': 'application/json',
                         'X-CSRF-TOKEN': token || ''
                     },
-                    body: JSON.stringify({ email, password })
+                    body: JSON.stringify({ email })
+                });
+                const data = await res.json();
+                hideAppleLoader();
+
+                if (res.ok && data.success) {
+                    document.getElementById('authLoginStep1')?.classList.add('hidden');
+                    document.getElementById('authLoginStep2')?.classList.remove('hidden');
+                    document.getElementById('loginOtpErrorMsg')?.classList.add('hidden');
+
+                    ['loginOtp1', 'loginOtp2', 'loginOtp3', 'loginOtp4'].forEach(id => {
+                        const el = document.getElementById(id);
+                        if (el) el.value = '';
+                    });
+                    setTimeout(() => document.getElementById('loginOtp1')?.focus(), 250);
+                    showSelloraxToast(`Login OTP sent to ${email}`);
+                } else if (res.status === 404 || data.not_registered) {
+                    showLoginErr(data.message || 'No account found with this email. Please register first.', true);
+                } else {
+                    showLoginErr(data.message || 'Unable to send login OTP. Please try again.');
+                }
+            } catch (err) {
+                hideAppleLoader();
+                showLoginErr('Connection error. Please try again.');
+            }
+            return false;
+        }
+
+        async function verifyExistingUserLoginOTP() {
+            const enteredOtp = ['loginOtp1', 'loginOtp2', 'loginOtp3', 'loginOtp4']
+                .map(id => document.getElementById(id)?.value || '')
+                .join('')
+                .trim();
+
+            const otpErr = document.getElementById('loginOtpErrorMsg');
+            if (enteredOtp.length !== 4) {
+                if (otpErr) {
+                    otpErr.textContent = 'Please enter all 4 digits of the login code.';
+                    otpErr.classList.remove('hidden');
+                }
+                return;
+            }
+
+            const email = document.getElementById('authLoginEmail')?.value.trim() || '';
+            showAppleLoader('Verifying login code...');
+
+            try {
+                const token = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
+                const res = await fetch('/api/auth/login-verify-otp', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                        'X-CSRF-TOKEN': token || ''
+                    },
+                    body: JSON.stringify({ email, otp: enteredOtp })
                 });
                 const data = await res.json();
                 hideAppleLoader();
@@ -1325,19 +1426,20 @@
                         }
                     }, 350);
                 } else {
-                    if (errBox) {
-                        errBox.querySelector('.error-msg').textContent = data.message || 'Invalid credentials.';
-                        errBox.classList.remove('hidden');
+                    if (otpErr) {
+                        otpErr.textContent = data.message || 'Invalid verification code.';
+                        otpErr.classList.remove('hidden');
                     }
+                    showSelloraxToast(data.message || 'Verification failed.', 'error');
                 }
             } catch (err) {
                 hideAppleLoader();
-                if (errBox) {
-                    errBox.querySelector('.error-msg').textContent = 'Connection error. Please try again.';
-                    errBox.classList.remove('hidden');
+                if (otpErr) {
+                    otpErr.textContent = 'Connection error. Please try again.';
+                    otpErr.classList.remove('hidden');
                 }
+                showSelloraxToast('Network error verifying login code.', 'error');
             }
-            return false;
         }
 
         async function sendLoginOTP(event) {
@@ -1357,8 +1459,6 @@
             const phoneRaw = document.getElementById('loginPhone')?.value.trim() || '';
             const phone = phoneRaw.replace(/\D+/g, '');
             const email = document.getElementById('loginEmail')?.value.trim() || '';
-            const password = document.getElementById('loginPassword')?.value || '';
-            const passwordConfirm = document.getElementById('loginPasswordConfirm')?.value || '';
 
             if (name.length < 2) {
                 showRegErr('Please enter your full name (at least 2 characters).');
@@ -1370,15 +1470,6 @@
             }
             if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
                 showRegErr('Please enter a valid email address.');
-                return false;
-            }
-            const strongPwdRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).{8,}$/;
-            if (!strongPwdRegex.test(password)) {
-                showRegErr('Password must be 8+ characters with uppercase, lowercase, a number, and a special character.');
-                return false;
-            }
-            if (password !== passwordConfirm) {
-                showRegErr('Passwords do not match. Please re-enter the exact same password.');
                 return false;
             }
 
@@ -1399,9 +1490,7 @@
                     body: JSON.stringify({
                         name,
                         email,
-                        phone,
-                        password,
-                        password_confirmation: passwordConfirm
+                        phone
                     })
                 });
                 const data = await res.json();
@@ -1512,14 +1601,9 @@
             // Server-side blade template renders the header accurately based on auth state
         }
 
-        // Setup OTP auto-advance & keyboard paste handling
-        function setupOtpAutoAdvance() {
-            const otpInputs = [
-                document.getElementById('otp1'),
-                document.getElementById('otp2'),
-                document.getElementById('otp3'),
-                document.getElementById('otp4')
-            ].filter(Boolean);
+        // Setup OTP auto-advance & keyboard paste handling for any 4-digit OTP group
+        function setupOtpGroup(ids, onComplete) {
+            const otpInputs = ids.map(id => document.getElementById(id)).filter(Boolean);
 
             otpInputs.forEach((input, idx) => {
                 input.addEventListener('input', (e) => {
@@ -1528,8 +1612,8 @@
                     if (cleaned && idx < otpInputs.length - 1) {
                         otpInputs[idx + 1].focus();
                     }
-                    if (otpInputs.every(el => el.value.length === 1)) {
-                        verifyLoginOTP();
+                    if (otpInputs.length === 4 && otpInputs.every(el => el.value.length === 1)) {
+                        onComplete();
                     }
                 });
 
@@ -1550,11 +1634,16 @@
                             otpInputs[Math.min(text.length, 3)].focus();
                         }
                         if (text.length >= 4) {
-                            verifyLoginOTP();
+                            onComplete();
                         }
                     }
                 });
             });
+        }
+
+        function setupOtpAutoAdvance() {
+            setupOtpGroup(['otp1', 'otp2', 'otp3', 'otp4'], verifyLoginOTP);
+            setupOtpGroup(['loginOtp1', 'loginOtp2', 'loginOtp3', 'loginOtp4'], verifyExistingUserLoginOTP);
         }
 
         // ==========================================
@@ -1575,6 +1664,20 @@
             } else {
                 // Returning user: Load saved location
                 updateLocationUI(savedDistrict, savedPincode);
+            }
+
+            const mainHeader = document.getElementById('siteMainHeader');
+            if (mainHeader) {
+                const syncHeaderScroll = () => {
+                    const scrolled = window.scrollY > 24;
+                    mainHeader.classList.toggle('bg-emerald-50/90', scrolled);
+                    mainHeader.classList.toggle('border-emerald-300/70', scrolled);
+                    mainHeader.classList.toggle('shadow-md', scrolled);
+                    mainHeader.classList.toggle('bg-white/85', !scrolled);
+                    mainHeader.classList.toggle('border-emerald-200/60', !scrolled);
+                };
+                syncHeaderScroll();
+                window.addEventListener('scroll', syncHeaderScroll, { passive: true });
             }
         });
     </script>
